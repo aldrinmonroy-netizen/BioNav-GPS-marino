@@ -1,4 +1,4 @@
-const CACHE_NAME = "bionav-gps-marino-v2";
+const CACHE_NAME = "bionav-gps-marino-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",

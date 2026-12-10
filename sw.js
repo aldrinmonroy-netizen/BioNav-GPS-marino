@@ -1,9 +1,11 @@
-const CACHE_NAME = "bionav-gps-marino-v3";
+const CACHE_NAME = "bionav-gps-marino-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
   "[https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css](https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css)",
   "[https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js](https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js)",
   "[https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js](https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js)"

@@ -809,9 +809,13 @@
             </div>
 
             <div class="item-card">
-              <strong style="font-size:0.82rem; text-transform:uppercase;">Perfil de Profundidad / Cota (m)</strong>
+              <strong style="font-size:0.82rem; text-transform:uppercase;">Perfil de Profundidad / Playa (m)</strong>
               <div class="item-meta" id="depthProfileNote" style="font-size:0.72rem;">--</div>
               <canvas id="depthProfileCanvas" width="350" height="120"></canvas>
+              <div class="item-actions" style="margin-top:6px;">
+                <button id="btnSaveProfilePng" class="mini-action-btn ok" type="button">GUARDAR PNG</button>
+                <button id="btnSaveProfileCsv" class="mini-action-btn" type="button">GUARDAR CSV</button>
+              </div>
             </div>
 
             <div class="item-card">
@@ -921,6 +925,7 @@
           <button type="button" class="chip-btn" data-chip="Pleamar">Pleamar</button>
           <button type="button" class="chip-btn" data-chip="Llenante">Llenante</button>
           <button type="button" class="chip-btn" data-chip="Vaciante">Vaciante</button>
+          <button type="button" class="chip-btn" data-chip="Intermareal arenoso">Intermareal arenoso</button>
           <button type="button" class="chip-btn" data-chip="Intermareal rocoso">Intermareal rocoso</button>
           <button type="button" class="chip-btn" data-chip="Pradera macroalgas">Pradera macroalgas</button>
           <button type="button" class="chip-btn" data-chip="Fondo arenoso">Fondo arenoso</button>
@@ -1065,6 +1070,29 @@
 
       function toRad(deg) { return (deg * Math.PI) / 180; }
       function toDeg(rad) { return (rad * 180) / Math.PI; }
+
+      function toLocalISOString(msOrDate = Date.now()) {
+        const d = new Date(msOrDate);
+        const pad = (n) => String(n).padStart(2, "0");
+        const offsetMin = -d.getTimezoneOffset();
+        const sign = offsetMin >= 0 ? "+" : "-";
+        const absMin = Math.abs(offsetMin);
+        const offH = pad(Math.floor(absMin / 60));
+        const offM = pad(absMin % 60);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${offH}:${offM}`;
+      }
+
+      function formatLocalDatePart(msOrDate = Date.now()) {
+        return toLocalISOString(msOrDate).slice(0, 10);
+      }
+
+      function formatLocalHM(msOrDate = Date.now()) {
+        return toLocalISOString(msOrDate).slice(0, 16).replace("T", " ");
+      }
+
+      function formatLocalClockHMS(msOrDate = Date.now()) {
+        return toLocalISOString(msOrDate).slice(11, 19);
+      }
 
       function calcDistanceKm(lat1, lon1, lat2, lon2) {
         if (lat1 === lat2 && lon1 === lon2) return 0;
@@ -1583,7 +1611,7 @@
         if (spd < 55 && spd > state.trackMaxSpeedMps) state.trackMaxSpeedMps = spd;
         if (shouldPush) {
           if (pts.length > 0 && segKm < 2.0) state.trackDistanceKm += segKm;
-          pts.push({ lat: fix.lat, lon: fix.lon, alt: fix.alt, accuracy: fix.accuracy, speed: fix.speed, heading: fix.heading, timestamp: new Date(fix.timestamp).toISOString() });
+          pts.push({ lat: fix.lat, lon: fix.lon, alt: fix.alt, accuracy: fix.accuracy, speed: fix.speed, heading: fix.heading, timestamp: toLocalISOString(fix.timestamp) });
           renderActiveTrackOnMap(); saveState();
         }
         updateTrackHUD();
@@ -1611,7 +1639,7 @@
           if (confirm("El track tiene menos de 2 vértices. ¿Deseas descartarlo?")) clearActiveTrack(false);
           return;
         }
-        const defaultName = `Salida ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
+        const defaultName = `Salida ${formatLocalHM()}`;
         const sessionName = prompt("Nombre para guardar esta salida / track en el historial:", defaultName);
         if (sessionName === null) return;
         const avgMps = state.trackDurationMs > 0 ? (state.trackDistanceKm * 1000) / (state.trackDurationMs / 1000) : 0;
@@ -1703,7 +1731,7 @@
           state.waypoints.unshift({
             id: `wpt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name, category, color: selectedSwatchColor,
             lat: pendingWptCoords.lat, lon: pendingWptCoords.lon, alt: pendingWptCoords.alt ?? null, accuracy: pendingWptCoords.accuracy ?? null,
-            depth: depthVal === "" ? null : Number(depthVal), temp, notes, timestamp: new Date().toISOString()
+            depth: depthVal === "" ? null : Number(depthVal), temp, notes, timestamp: toLocalISOString()
           });
           showToast(`Waypoint "${name}" guardado.`);
         }
@@ -1808,7 +1836,7 @@
                 importedWpts.push({
                   id: `wpt_imp_${Date.now()}_${idx}`, name, category: catId, color: getCategoryById(catId).color,
                   lat, lon, alt: Number.isNaN(eleVal) ? null : eleVal, accuracy: null, depth: null, temp: "",
-                  notes: desc, timestamp: node.querySelector("time")?.textContent || new Date().toISOString()
+                  notes: desc, timestamp: node.querySelector("time")?.textContent || toLocalISOString()
                 });
               });
               doc.querySelectorAll("trk").forEach((trkNode, tIdx) => {
@@ -1817,7 +1845,7 @@
                   const lat = parseFloat(pt.getAttribute("lat")), lon = parseFloat(pt.getAttribute("lon"));
                   if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
                     const eleVal = parseFloat(pt.querySelector("ele")?.textContent);
-                    pts.push({ lat, lon, alt: Number.isNaN(eleVal) ? null : eleVal, accuracy: null, speed: null, heading: null, timestamp: pt.querySelector("time")?.textContent || new Date().toISOString() });
+                    pts.push({ lat, lon, alt: Number.isNaN(eleVal) ? null : eleVal, accuracy: null, speed: null, heading: null, timestamp: pt.querySelector("time")?.textContent || toLocalISOString() });
                   }
                 });
                 if (pts.length >= 2) importedTracks.push({ name: trkName, pts });
@@ -1835,12 +1863,12 @@
                     id: `wpt_imp_${Date.now()}_${idx}`, name, category: catId, color: getCategoryById(catId).color,
                     lat, lon, alt: typeof p.alt_m === "number" ? p.alt_m : null, accuracy: typeof p.precision_m === "number" ? p.precision_m : null,
                     depth: p.profundidad_cota_m ?? null, temp: p.observacion_rapida || "", notes: p.notas || p.description || "",
-                    timestamp: p.timestamp_iso || new Date().toISOString()
+                    timestamp: p.timestamp_iso || toLocalISOString()
                   });
                 } else if (f.geometry.type === "LineString" || f.geometry.type === "Polygon") {
                   const rawRing = f.geometry.type === "LineString" ? f.geometry.coordinates : (f.geometry.coordinates[0] || []);
                   const pts = rawRing.filter((c) => Array.isArray(c) && c.length >= 2).map(([lon, lat]) => ({
-                    lat, lon, alt: null, accuracy: null, speed: null, heading: null, timestamp: p.inicio_iso || new Date().toISOString()
+                    lat, lon, alt: null, accuracy: null, speed: null, heading: null, timestamp: p.inicio_iso || toLocalISOString()
                   }));
                   if (pts.length >= 2) importedTracks.push({ name: p.nombre || p.name || file.name, pts });
                 }
@@ -1857,14 +1885,14 @@
                     trkPts.push({
                       lat, lon, alt: parseFloat(cols[idxOf("alt_m")]) || null, accuracy: parseFloat(cols[idxOf("precision_m")]) || null,
                       speed: parseFloat(cols[idxOf("velocidad_mps")]) || null, heading: parseFloat(cols[idxOf("rumbo_deg")]) || null,
-                      timestamp: cols[idxOf("timestamp_iso")] || new Date().toISOString()
+                      timestamp: cols[idxOf("timestamp_iso")] || toLocalISOString()
                     });
                   } else {
                     const name = cols[idxOf("nombre")] || `CSV-${r}`, catId = mapCategoryFromText(cols[idxOf("categoria")] || name);
                     importedWpts.push({
                       id: `wpt_imp_${Date.now()}_${r}`, name, category: catId, color: getCategoryById(catId).color,
                       lat, lon, alt: parseFloat(cols[idxOf("alt_m")]) || null, accuracy: parseFloat(cols[idxOf("precision_m")]) || null,
-                      depth: null, temp: "", notes: cols[idxOf("notas")] || "", timestamp: cols[idxOf("timestamp_iso")] || new Date().toISOString()
+                      depth: null, temp: "", notes: cols[idxOf("notas")] || "", timestamp: cols[idxOf("timestamp_iso")] || toLocalISOString()
                     });
                   }
                 }
@@ -1907,12 +1935,12 @@
         return {
           pts: customTrackSession ? customTrackSession.points : state.activeTrack,
           wpts: customTrackSession && customTrackSession.waypointsSnapshot ? customTrackSession.waypointsSnapshot : state.waypoints,
-          trackTitle: customTrackSession ? customTrackSession.name : `BioNav_Track_${new Date().toISOString().slice(0, 10)}`
+          trackTitle: customTrackSession ? customTrackSession.name : `BioNav_Track_${formatLocalDatePart()}`
         };
       }
 
       function generateGPX(bundle) {
-        const { pts, wpts, trackTitle } = bundle, nowIso = new Date().toISOString();
+        const { pts, wpts, trackTitle } = bundle, nowIso = toLocalISOString();
         let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="BioNav GPS Marino — Aldrin Monroy Rospigliosi, Ilo - Perú" xmlns="http://www.topografix.com/GPX/1/1">\n`;
         xml += `  <metadata>\n    <name>${xmlEsc(trackTitle)}</name>\n    <author><name>Aldrin Monroy Rospigliosi, Ilo - Perú</name></author>\n    <time>${nowIso}</time>\n  </metadata>\n`;
         wpts.forEach((w) => {
@@ -1952,7 +1980,7 @@
               alt_m: typeof w.alt === "number" ? Number(w.alt.toFixed(2)) : null,
               profundidad_cota_m: w.depth ?? null, observacion_rapida: w.temp || "",
               precision_m: typeof w.accuracy === "number" ? Number(w.accuracy.toFixed(1)) : null,
-              timestamp_iso: w.timestamp || "", notas: w.notes || ""
+              timestamp_local: w.timestamp || "", notas: w.notes || ""
             }
           });
         });
@@ -1963,7 +1991,7 @@
             properties: {
               tipo: "track", nombre: trackTitle, vertices: pts.length,
               area_cierre_m2: pts.length >= 3 ? Math.round(calcPolygonAreaM2(pts)) : 0,
-              inicio_iso: pts[0].timestamp, fin_iso: pts[pts.length - 1].timestamp
+              inicio_local: pts[0].timestamp, fin_local: pts[pts.length - 1].timestamp
             }
           });
         }
@@ -1974,7 +2002,7 @@
 
       function generateCSV(bundle) {
         const { pts, wpts, trackTitle } = bundle;
-        const rows = ["id,tipo,nombre,categoria,lat,lon,alt_m,precision_m,timestamp_iso,velocidad_mps,rumbo_deg,notas"];
+        const rows = ["id,tipo,nombre,categoria,lat,lon,alt_m,precision_m,timestamp_local,velocidad_mps,rumbo_deg,notas"];
         wpts.forEach((w) => {
           const cat = getCategoryById(w.category);
           const extra = [w.depth !== null && w.depth !== undefined && w.depth !== "" ? `Prof/Cota:${w.depth}m` : "", w.temp ? `Obs:${w.temp}` : "", w.notes || ""].filter(Boolean).join(" | ");
@@ -1997,10 +2025,86 @@
         const bundle = buildExportBundle(sessionObj);
         if (bundle.pts.length === 0 && bundle.wpts.length === 0) { showToast("No hay puntos ni track para exportar todavía."); return; }
         const rawBase = sessionObj ? sessionObj.name.replace(/[^\w\-]+/g, "_") : (document.getElementById("exportFilenameInput").value.trim().replace(/[^\w\-]+/g, "_") || "BioNav_Salida");
-        const base = `${rawBase}_${new Date().toISOString().slice(0, 10)}`;
+        const base = `${rawBase}_${formatLocalDatePart()}`;
         if (format === "gpx") triggerFileDownload(`${base}.gpx`, generateGPX(bundle), "application/gpx+xml;charset=utf-8");
         else if (format === "geojson") triggerFileDownload(`${base}.geojson`, generateGeoJSON(bundle), "application/geo+json;charset=utf-8");
         else if (format === "csv") triggerFileDownload(`${base}.csv`, generateCSV(bundle), "text/csv;charset=utf-8");
+      }
+
+      function getDepthProfileSeries() {
+        let series = [...state.waypoints].reverse()
+          .filter((pt) => pt.depth !== null && pt.depth !== "" && !Number.isNaN(Number(pt.depth)))
+          .map((pt, idx) => ({
+            orden: idx + 1,
+            codigo: pt.name,
+            lat: pt.lat,
+            lon: pt.lon,
+            valor_m: Number(pt.depth),
+            obs: pt.temp || ""
+          }));
+
+        if (series.length > 0) {
+          let cumKm = 0;
+          series = series.map((item, idx) => {
+            if (idx > 0) cumKm += calcDistanceKm(series[idx - 1].lat, series[idx - 1].lon, item.lat, item.lon);
+            return { ...item, dist_acum_m: Number((cumKm * 1000).toFixed(1)), fuente: "Estaciones (Profundidad / Cota m)" };
+          });
+          return { series, modeLabel: "Estaciones (Profundidad / Cota m)" };
+        }
+
+        const trkAlts = state.activeTrack.filter((p) => typeof p.alt === "number");
+        if (trkAlts.length >= 2) {
+          let cumKm = 0;
+          series = trkAlts.map((p, idx) => {
+            if (idx > 0) cumKm += calcDistanceKm(trkAlts[idx - 1].lat, trkAlts[idx - 1].lon, p.lat, p.lon);
+            return {
+              orden: idx + 1,
+              codigo: `#${idx + 1}`,
+              lat: p.lat,
+              lon: p.lon,
+              valor_m: Number(p.alt),
+              obs: "",
+              dist_acum_m: Number((cumKm * 1000).toFixed(1)),
+              fuente: "Track GPS (Altitud m)"
+            };
+          });
+          return { series, modeLabel: "Track GPS (Altitud m)" };
+        }
+
+        return { series: [], modeLabel: "" };
+      }
+
+      function saveDepthProfilePng() {
+        const canvas = document.getElementById("depthProfileCanvas");
+        const { series } = getDepthProfileSeries();
+        if (!canvas || series.length === 0) {
+          showToast("No hay datos de perfil para guardar en PNG.");
+          return;
+        }
+        drawDepthProfile();
+        canvas.toBlob((blob) => {
+          if (!blob) { showToast("No se pudo generar la imagen PNG."); return; }
+          const filename = `Perfil_Playa_Profundidad_${formatLocalDatePart()}.png`;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Descargado: ${filename}`);
+        }, "image/png");
+      }
+
+      function saveDepthProfileCsv() {
+        const { series } = getDepthProfileSeries();
+        if (series.length === 0) {
+          showToast("No hay datos de perfil para guardar en CSV.");
+          return;
+        }
+        const rows = ["orden,codigo,fuente,dist_acum_m,valor_m,lat,lon,observacion"];
+        series.forEach((s) => {
+          rows.push([s.orden, s.codigo, s.fuente, s.dist_acum_m, s.valor_m.toFixed(2), s.lat.toFixed(6), s.lon.toFixed(6), s.obs].map(csvCell).join(","));
+        });
+        const filename = `Perfil_Playa_Profundidad_${formatLocalDatePart()}.csv`;
+        triggerFileDownload(filename, "\uFEFF" + rows.join("\r\n"), "text/csv;charset=utf-8");
       }
 
       function drawDepthProfile() {
@@ -2011,18 +2115,7 @@
         ctx.fillStyle = isNight ? "#0b0e11" : "#dce7e3";
         ctx.fillRect(0, 0, w, h);
 
-        let series = [...state.waypoints].reverse()
-          .filter((pt) => pt.depth !== null && pt.depth !== "" && !Number.isNaN(Number(pt.depth)))
-          .map((pt) => ({ label: pt.name, val: Number(pt.depth) }));
-        let modeLabel = "Estaciones (Profundidad / Cota m)";
-
-        if (series.length === 0) {
-          const trkAlts = state.activeTrack.filter((p) => typeof p.alt === "number");
-          if (trkAlts.length >= 2) {
-            series = trkAlts.map((p, idx) => ({ label: `#${idx + 1}`, val: p.alt }));
-            modeLabel = "Track GPS (Altitud m)";
-          }
-        }
+        const { series, modeLabel } = getDepthProfileSeries();
 
         if (series.length === 0) {
           noteEl.textContent = "Marca puntos con profundidad/cota (o carga + ESTACIONES en SIM) para ver el perfil.";
@@ -2034,7 +2127,7 @@
 
         noteEl.textContent = `${modeLabel} · ${series.length} registro(s)`;
         const padL = 36, padR = 12, padT = 14, padB = 22, plotW = w - padL - padR, plotH = h - padT - padB;
-        const vals = series.map((s) => s.val), minVal = Math.min(0, ...vals), maxVal = Math.max(0, ...vals), span = Math.max(1, maxVal - minVal);
+        const vals = series.map((s) => s.valor_m), minVal = Math.min(0, ...vals), maxVal = Math.max(0, ...vals), span = Math.max(1, maxVal - minVal);
         const yOf = (v) => padT + ((maxVal - v) / span) * plotH, yZero = yOf(0);
 
         ctx.strokeStyle = isNight ? "rgba(255, 176, 0, 0.45)" : "rgba(2, 132, 199, 0.65)";
@@ -2048,7 +2141,7 @@
 
         const ptsXY = series.map((s, idx) => ({
           x: series.length === 1 ? padL + plotW / 2 : padL + (idx / (series.length - 1)) * plotW,
-          y: yOf(s.val), label: s.label, val: s.val
+          y: yOf(s.valor_m), label: s.codigo, val: s.valor_m
         }));
 
         if (ptsXY.length >= 2) {
@@ -2150,7 +2243,7 @@
         const recentEl = document.getElementById("recentVerticesList");
         recentEl.innerHTML = state.activeTrack.length === 0
           ? "Aún no hay vértices grabados."
-          : state.activeTrack.slice(-5).reverse().map((p, idx) => `#${state.activeTrack.length - idx} · ${formatCoords(p.lat, p.lon)} · ${p.timestamp.slice(11, 19)}Z`).join("<br/>");
+          : state.activeTrack.slice(-5).reverse().map((p, idx) => `#${state.activeTrack.length - idx} · ${formatCoords(p.lat, p.lon)} · ${formatLocalClockHMS(p.timestamp)}`).join("<br/>");
         drawDepthProfile();
       }
 
@@ -2199,7 +2292,7 @@
           const mn = sess.distanceKm / 1.852, isLoaded = state.loadedHistoryOverlayId === sess.id;
           const areaLine = sess.points.length >= 3 ? ` · Área: <b>${formatArea(calcPolygonAreaM2(sess.points))}</b>` : "";
           card.innerHTML = `<div class="item-card-top"><strong>${escapeHtml(sess.name)}</strong><span class="item-coords">${sess.points.length} pts</span></div>
-            <div class="item-meta">Fecha: ${sess.createdAt.slice(0, 16).replace("T", " ")}Z<br/>Dist: <b>${sess.distanceKm.toFixed(2)} km</b> (${mn.toFixed(2)} mn) · Dur: <b>${formatDuration(sess.durationMs)}</b>${areaLine}</div>
+            <div class="item-meta">Fecha local: ${formatLocalHM(sess.createdAt)}<br/>Dist: <b>${sess.distanceKm.toFixed(2)} km</b> (${mn.toFixed(2)} mn) · Dur: <b>${formatDuration(sess.durationMs)}</b>${areaLine}</div>
             <div class="item-actions"><button class="mini-action-btn ${isLoaded ? "warn" : "ok"}" type="button" data-act="view">${isLoaded ? "OCULTAR" : "VER EN MAPA"}</button><button class="mini-action-btn" type="button" data-act="gpx">GPX</button><button class="mini-action-btn" type="button" data-act="geojson">GeoJSON</button><button class="mini-action-btn" type="button" data-act="csv">CSV</button><button class="mini-action-btn danger" type="button" data-act="del">✕</button></div>`;
           card.querySelector('[data-act="view"]').addEventListener("click", () => toggleHistoryOverlay(sess));
           card.querySelector('[data-act="gpx"]').addEventListener("click", () => exportSessionFormat("gpx", sess));
@@ -2306,7 +2399,7 @@
             if (!state.waypoints.some((w) => w.name === s.name)) {
               state.waypoints.push({
                 id: `wpt_sim_${s.name}_${Date.now()}`, name: s.name, category: s.category, color: getCategoryById(s.category).color,
-                lat: s.lat, lon: s.lon, alt: 0, accuracy: 3.0, depth: s.depth, temp: s.temp, notes: s.notes, timestamp: new Date().toISOString()
+                lat: s.lat, lon: s.lon, alt: 0, accuracy: 3.0, depth: s.depth, temp: s.temp, notes: s.notes, timestamp: toLocalISOString()
               });
               added++;
             }
@@ -2360,6 +2453,8 @@
         document.getElementById("btnDrawerPause").addEventListener("click", pauseTrack);
         document.getElementById("btnDrawerSave").addEventListener("click", stopAndSaveTrack);
         document.getElementById("btnDrawerClear").addEventListener("click", () => clearActiveTrack(true));
+        document.getElementById("btnSaveProfilePng").addEventListener("click", saveDepthProfilePng);
+        document.getElementById("btnSaveProfileCsv").addEventListener("click", saveDepthProfileCsv);
 
         document.getElementById("btnZoomIn").addEventListener("click", () => {
           if (isLeafletAvailable && mapEngine) mapEngine.zoomIn();

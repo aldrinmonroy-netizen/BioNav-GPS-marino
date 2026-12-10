@@ -6,9 +6,9 @@ const CORE_ASSETS = [
   "./icon.svg",
   "./icon-192.png",
   "./icon-512.png",
-  "[https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css](https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css)",
-  "[https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js](https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js)",
-  "[https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js](https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js)"
+  "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css",
+  "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js",
+  "https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"
 ];
 
 self.addEventListener("install", (event) => {

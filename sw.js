@@ -4,9 +4,9 @@ const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
   "./icon.svg",
-  "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css",
-  "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js",
-  "https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"
+  "[https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css](https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css)",
+  "[https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js](https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js)",
+  "[https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js](https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js)"
 ];
 
 self.addEventListener("install", (event) => {
@@ -45,13 +45,15 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((res) => {
-        if (res && res.ok && (url.origin === self.location.origin || url.hostname.includes("cdn.jsdelivr.net"))) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      });
+      return fetch(event.request)
+        .then((res) => {
+          if (res && res.ok && (url.origin === self.location.origin || url.hostname.includes("cdn.jsdelivr.net"))) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match("./index.html"));
     })
   );
 });

@@ -1,4 +1,4 @@
-const CACHE_NAME = "bionav-gps-marino-v12";
+const CACHE_NAME = "bionav-gps-marino-v13";
 const TILES_CACHE_NAME = "bionav-map-tiles-v1";
 
 const APP_SHELL = [

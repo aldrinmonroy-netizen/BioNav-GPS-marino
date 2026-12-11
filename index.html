@@ -2626,12 +2626,8 @@
           } else {
             if (ch === '"') inQuotes = true;
             else if (ch === ",") { row.push(cell); cell = ""; }
-            else if (ch === "
-" || ch === "
-") {
-              if (ch === "
-" && next === "
-") i++;
+            else if (ch === "\n" || ch === "\r") {
+              if (ch === "\r" && next === "\n") i++;
               row.push(cell);
               if (row.some((c) => c.trim() !== "")) lines.push(row);
               row = []; cell = "";
@@ -2879,8 +2875,7 @@
         pts.forEach((p, idx) => {
           rows.push([`trkpt_${idx + 1}`, "trackpoint", trackTitle, "TRK", "Track", "", "", "", p.lat.toFixed(6), p.lon.toFixed(6), typeof p.alt === "number" ? p.alt.toFixed(2) : "", typeof p.accuracy === "number" ? p.accuracy.toFixed(1) : "", p.timestamp || "", typeof p.speed === "number" ? p.speed.toFixed(2) : "", typeof p.heading === "number" ? p.heading.toFixed(1) : "", "", ""].map(csvCell).join(","));
         });
-        return "﻿" + rows.join("
-");
+        return "﻿" + rows.join("\r\n");
       }
 
       function triggerFileDownload(filename, content, mimeType) {
@@ -2973,8 +2968,7 @@
           rows.push([s.orden, s.codigo, s.fuente, s.dist_acum_m, s.valor_m.toFixed(2), s.lat.toFixed(6), s.lon.toFixed(6), s.obs].map(csvCell).join(","));
         });
         const filename = `Perfil_Playa_Profundidad_${formatLocalDatePart()}.csv`;
-        triggerFileDownload(filename, "﻿" + rows.join("
-"), "text/csv;charset=utf-8");
+        triggerFileDownload(filename, "﻿" + rows.join("\r\n"), "text/csv;charset=utf-8");
       }
 
       function drawDepthProfile() {
@@ -3075,7 +3069,7 @@
       function updateClocks() {
         const now = new Date(), pad = (n) => String(n).padStart(2, "0");
         document.getElementById("clockMainReadout").textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} · ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}Z`;
-        document.getElementById("clockSubReadout").textContent = `${pad(now.getUTCDate())}/${pad(now.getUTCMonth() + 1)} UTC`;
+        const subClock = document.getElementById("clockSubReadout"); if (subClock) subClock.textContent = `${pad(now.getUTCDate())}/${pad(now.getUTCMonth() + 1)} UTC`;
       }
 
       function updateTrackHUD() {
@@ -3443,4 +3437,3 @@
   </script>
 </body>
 </html>
-          

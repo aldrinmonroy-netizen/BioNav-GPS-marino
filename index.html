@@ -10,7 +10,7 @@
   <style>
     :root {
       --bg-app: #eef3f1;
-      --bg-panel: rgba(255, 255, 255, 0.94);
+      --bg-panel: rgba(255, 255, 255, 0.95);
       --bg-panel-solid: #ffffff;
       --bg-lcd: #dce7e3;
       --bg-btn: #f3f7f6;
@@ -28,8 +28,8 @@
       --shadow-soft: 0 6px 18px rgba(7, 18, 26, 0.14);
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      --topbar-h: 92px;
-      --bottombar-h: 70px;
+      --topbar-h: 122px;
+      --bottombar-h: 68px;
     }
 
     html[data-theme="night"] {
@@ -109,7 +109,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 5px 8px;
+      padding: 5px 7px;
       gap: 4px;
       box-shadow: var(--shadow-soft);
     }
@@ -119,7 +119,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      min-height: 34px;
+      min-height: 30px;
     }
 
     .brand-gps-group {
@@ -132,8 +132,8 @@
 
     .brand-title {
       font-weight: 900;
-      font-size: 0.92rem;
-      letter-spacing: 0.04em;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
       white-space: nowrap;
       display: flex;
       align-items: center;
@@ -167,38 +167,36 @@
     .signal-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--bg-lcd);
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-btn);
       font-family: var(--font-mono);
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 900;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .signal-bars {
       display: inline-flex;
       align-items: flex-end;
       gap: 1.5px;
-      height: 11px;
+      height: 10px;
       flex-shrink: 0;
     }
 
     .signal-bars i {
       display: block;
-      width: 3px;
+      width: 2.5px;
       background: currentColor;
       border-radius: 1px;
     }
 
     .signal-bars i:nth-child(1) { height: 3px; }
-    .signal-bars i:nth-child(2) { height: 6px; }
-    .signal-bars i:nth-child(3) { height: 8.5px; }
-    .signal-bars i:nth-child(4) { height: 11px; }
+    .signal-bars i:nth-child(2) { height: 5.5px; }
+    .signal-bars i:nth-child(3) { height: 8px; }
+    .signal-bars i:nth-child(4) { height: 10px; }
 
     .acc-good { color: var(--accent-green); }
     .acc-fair { color: var(--accent-amber); }
@@ -218,11 +216,11 @@
       background: transparent;
       color: var(--text-main);
       font-family: var(--font-sans);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 900;
-      padding: 5px 8px;
+      padding: 4px 7px;
       cursor: pointer;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       white-space: nowrap;
     }
 
@@ -249,14 +247,14 @@
     }
 
     .pill-btn {
-      height: 32px;
+      height: 30px;
       padding: 0 8px;
       border-radius: 7px;
       border: 2px solid var(--border-strong);
       background: var(--bg-btn);
       color: var(--text-main);
       font-family: var(--font-sans);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -278,8 +276,15 @@
 
     .top-row-2 {
       display: grid;
-      grid-template-columns: minmax(76px, 0.85fr) minmax(82px, 0.9fr) minmax(150px, 2.2fr) minmax(94px, 1.05fr);
-      gap: 5px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      align-items: stretch;
+    }
+
+    .top-row-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
       align-items: stretch;
     }
 
@@ -295,20 +300,21 @@
     }
 
     .lcd-label {
-      font-size: 0.6rem;
-      font-weight: 800;
+      font-size: 0.56rem;
+      font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
       color: var(--text-muted);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
+      white-space: nowrap;
     }
 
     .lcd-value {
       font-family: var(--font-mono);
-      font-size: 0.84rem;
+      font-size: 0.76rem;
       font-weight: 900;
       line-height: 1.15;
       white-space: nowrap;
@@ -319,7 +325,7 @@
     .coord-box-row {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       margin-top: 1px;
     }
 
@@ -331,7 +337,7 @@
       background: transparent;
       color: var(--text-main);
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 900;
       padding: 0;
       outline: none;
@@ -343,9 +349,9 @@
       background: var(--bg-btn);
       color: var(--text-main);
       font-family: var(--font-mono);
-      font-size: 0.63rem;
-      font-weight: 800;
-      padding: 0 2px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 0 3px;
       height: 17px;
       cursor: pointer;
     }
@@ -358,10 +364,10 @@
       font-family: var(--font-mono);
       font-size: 0.64rem;
       font-weight: 900;
-      padding: 1px 5px;
+      padding: 1px 6px;
       cursor: pointer;
       flex-shrink: 0;
-      line-height: 1.2;
+      line-height: 1.25;
     }
 
     .copy-mini-btn:active {
@@ -378,7 +384,7 @@
       background: transparent;
       color: var(--accent-blue);
       font-family: var(--font-mono);
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       font-weight: 900;
       padding: 0;
       cursor: pointer;
@@ -423,12 +429,12 @@
       background: var(--bg-panel);
       border: 2px solid var(--accent-orange);
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 4px 8px;
       display: none;
       align-items: center;
       gap: 6px;
       box-shadow: var(--shadow-hard);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
     }
 
@@ -438,11 +444,11 @@
 
     .trip-hud {
       position: fixed;
-      top: calc(var(--topbar-h) + 46px);
+      top: calc(var(--topbar-h) + 42px);
       left: 8px;
       z-index: 380;
-      width: 248px;
-      max-width: calc(100vw - 74px);
+      width: 236px;
+      max-width: calc(100vw - 68px);
       background: var(--bg-panel);
       backdrop-filter: blur(8px);
       border: 2px solid var(--border-strong);
@@ -458,7 +464,7 @@
       padding: 5px 8px;
       background: var(--bg-lcd);
       border-bottom: 1.5px solid var(--border-subtle);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
     }
 
@@ -514,7 +520,7 @@
 
     .trip-metric .v {
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 900;
     }
 
@@ -538,9 +544,9 @@
 
     .goto-banner {
       position: fixed;
-      top: calc(var(--topbar-h) + 46px);
-      left: 264px;
-      right: 64px;
+      top: calc(var(--topbar-h) + 42px);
+      left: 252px;
+      right: 60px;
       z-index: 385;
       background: var(--bg-panel);
       border: 2px solid var(--accent-orange);
@@ -560,8 +566,8 @@
     @media (max-width: 720px) {
       .goto-banner {
         left: 8px;
-        right: 8px;
-        top: calc(var(--topbar-h) + 154px);
+        right: 60px;
+        top: calc(var(--topbar-h) + 150px);
       }
     }
 
@@ -599,7 +605,7 @@
     .map-right-tools {
       position: fixed;
       right: 8px;
-      top: calc(var(--topbar-h) + 46px);
+      top: calc(var(--topbar-h) + 42px);
       z-index: 380;
       display: flex;
       flex-direction: column;
@@ -607,14 +613,14 @@
     }
 
     .map-tool-btn {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 9px;
       border: 2px solid var(--border-strong);
       background: var(--bg-panel);
       color: var(--text-main);
       font-family: var(--font-sans);
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 900;
       cursor: pointer;
       box-shadow: var(--shadow-hard);
@@ -671,21 +677,21 @@
       backdrop-filter: blur(8px);
       border-top: 2px solid var(--border-strong);
       display: grid;
-      grid-template-columns: 1.35fr 1.25fr 1fr 0.95fr 0.95fr;
-      gap: 6px;
-      padding: 6px 8px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px 6px;
       box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.16);
     }
 
     .action-btn {
       border: 2px solid var(--border-strong);
-      border-radius: 9px;
+      border-radius: 8px;
       background: var(--bg-btn);
       color: var(--text-main);
       font-family: var(--font-sans);
-      font-size: 0.72rem;
+      font-size: 0.64rem;
       font-weight: 900;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -693,9 +699,11 @@
       justify-content: center;
       gap: 2px;
       box-shadow: var(--shadow-hard);
-      padding: 3px 4px;
-      line-height: 1.1;
+      padding: 2px;
+      line-height: 1.08;
       text-align: center;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .action-btn:active {
@@ -704,7 +712,7 @@
     }
 
     .action-btn .ico {
-      font-size: 1.05rem;
+      font-size: 1rem;
       line-height: 1;
     }
 
@@ -1161,16 +1169,9 @@
           <span id="gpsLed" class="brand-led" title="Estado del receptor GPS"></span>
           <span>BIONAV</span>
         </div>
-        <div id="signalStatusWrap" class="signal-pill acc-poor" title="Estado GPS y precisión horizontal">
-          <span class="signal-bars" aria-hidden="true">
-            <i id="sigBar1"></i><i id="sigBar2"></i><i id="sigBar3"></i><i id="sigBar4"></i>
-          </span>
-          <span id="gpsStatusShort">BUSCANDO</span>
-          <span id="accReadout"></span>
-        </div>
         <div class="mode-switch" role="group" aria-label="Modo de posición GPS">
-          <button id="btnModeReal" class="active-real" type="button" title="Usar GPS real del dispositivo">GPS REAL</button>
-          <button id="btnModeSim" type="button" title="Usar simulación de ruta costero-marina">SIMULACIÓN</button>
+          <button id="btnModeReal" class="active-real" type="button" title="Usar GPS real del dispositivo">REAL</button>
+          <button id="btnModeSim" type="button" title="Usar simulación de ruta costero-marina">SIM</button>
         </div>
       </div>
 
@@ -1182,29 +1183,24 @@
     </div>
 
     <div class="top-row-2">
+      <div class="lcd-cell" id="signalStatusWrap">
+        <div class="lcd-label">
+          <span>PRECISIÓN</span>
+          <span class="signal-bars" aria-hidden="true">
+            <i id="sigBar1"></i><i id="sigBar2"></i><i id="sigBar3"></i><i id="sigBar4"></i>
+          </span>
+        </div>
+        <div class="lcd-value" id="accReadout">-- m</div>
+      </div>
+
       <div class="lcd-cell">
-        <div class="lcd-label"><span>HORA / UTC</span></div>
-        <div class="lcd-value" id="clockMainReadout">--:--:-- · --:--Z</div>
+        <div class="lcd-label"><span>HORA LOCAL</span></div>
+        <div class="lcd-value" id="clockMainReadout">--:--:--</div>
       </div>
 
       <div class="lcd-cell">
         <div class="lcd-label"><span>RUMBO / COG</span></div>
         <div class="lcd-value" id="cogReadout">---° ---</div>
-      </div>
-
-      <div class="lcd-cell">
-        <div class="lcd-label">
-          <span>COORDENADAS</span>
-          <select id="coordFormatSelect" class="mini-fmt-select" title="Formato de coordenadas">
-            <option value="DDM">DDM</option>
-            <option value="DD">DD</option>
-            <option value="UTM">UTM</option>
-          </select>
-        </div>
-        <div class="coord-box-row">
-          <input id="coordReadout" class="coord-input-readonly" type="text" readonly value="Esperando fijación GPS..." aria-label="Coordenadas actuales" />
-          <button id="btnCopyCoords" class="copy-mini-btn" type="button" title="Copiar coordenadas">COPIAR</button>
-        </div>
       </div>
 
       <div class="lcd-cell">
@@ -1217,18 +1213,35 @@
         <div class="lcd-value" id="speedReadout">0.0 kn</div>
       </div>
     </div>
+
+    <div class="top-row-3">
+      <div class="lcd-cell">
+        <div class="lcd-label">
+          <span>COORDENADAS (LAT / LON) · <span id="gpsStatusShort">BUSCANDO</span></span>
+          <select id="coordFormatSelect" class="mini-fmt-select" title="Formato de coordenadas">
+            <option value="DDM">DDM</option>
+            <option value="DD">DD</option>
+            <option value="UTM">UTM</option>
+          </select>
+        </div>
+        <div class="coord-box-row">
+          <input id="coordReadout" class="coord-input-readonly" type="text" readonly value="Esperando fijación GPS..." aria-label="Coordenadas actuales latitud y longitud" />
+          <button id="btnCopyCoords" class="copy-mini-btn" type="button" title="Copiar coordenadas">COPIAR</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <div id="httpsWarningBanner" class="https-warning-banner" role="alert">
-    <span id="httpsWarningText">⚠ GPS bloqueado (requiere HTTPS o permiso). Usa SIMULACIÓN para probar la navegación.</span>
+    <span id="httpsWarningText">⚠ GPS bloqueado (requiere HTTPS o permiso). Usa SIM para probar la navegación.</span>
     <div style="display:flex; gap:5px; flex-shrink:0;">
-      <button id="btnWarningUseSim" class="pill-btn" style="height:26px; background:#c2410c; color:#fff;" type="button">USAR SIMULACIÓN</button>
+      <button id="btnWarningUseSim" class="pill-btn" style="height:26px; background:#c2410c; color:#fff;" type="button">USAR SIM</button>
       <button id="btnWarningDismiss" class="pill-btn" style="height:26px;" type="button">✕</button>
     </div>
   </div>
 
   <div id="simBar" class="sim-bar" role="region" aria-label="Controles de simulación">
-    <span>SIMULACIÓN ACTIVA</span>
+    <span>SIM ACTIVA</span>
     <button id="btnSimSpeed" class="pill-btn" style="height:24px; padding:0 6px;" type="button">1X</button>
     <button id="btnSimSeed" class="pill-btn" style="height:24px; padding:0 6px;" type="button">+ ESTACIONES</button>
   </div>
@@ -1312,13 +1325,13 @@
 
   <nav class="bottom-bar" aria-label="Acciones principales">
     <button id="btnMarkWpt" class="action-btn btn-mark-wpt" type="button">
-      <span class="ico">✚</span><span>MARCAR PUNTO</span>
+      <span class="ico">✚</span><span>MARCAR</span>
     </button>
     <button id="btnTrackMain" class="action-btn" type="button">
-      <span class="ico">⏺</span><span id="trackBtnLabel">INICIAR TRACK</span>
+      <span class="ico">⏺</span><span id="trackBtnLabel">TRACK</span>
     </button>
     <button id="btnCenterMe" class="action-btn btn-center-on" type="button">
-      <span class="ico">⌖</span><span id="centerBtnLabel">CENTRAR ON</span>
+      <span class="ico">⌖</span><span id="centerBtnLabel">CENTRAR</span>
     </button>
     <button id="btnLayers" class="action-btn" type="button">
       <span class="ico">🗺</span><span id="layersBtnLabel">CAPAS</span>
@@ -2189,8 +2202,8 @@
       function createWaypointDivIcon(wpt) {
         const cat = getCategoryById(wpt.category), color = wpt.color || cat.color;
         const html = `<div style="display:flex; flex-direction:column; align-items:center; transform:translate(-50%, -88%);">
-          <div style="background:${color}; color:#fff; border:2px solid #07121a; border-radius:6px; padding:1px 5px; font-family:monospace; font-size:10px; font-weight:900; white-space:nowrap; box-shadow:0 2px 4px rgba(0,0,0,0.4);">${cat.iconChar} ${escapeHtml(wpt.name)}</div>
-          <div style="width:12px; height:12px; border-radius:50%; background:${color}; border:2px solid #fff; box-shadow:0 0 0 1.5px #07121a; margin-top:2px;"></div>
+          <div style="background:${color}; color:#fff; border:1.5px solid #07121a; border-radius:5px; padding:1px 4px; font-family:monospace; font-size:9px; font-weight:900; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,0.35);">${cat.iconChar} ${escapeHtml(wpt.name)}</div>
+          <div style="width:10px; height:10px; border-radius:50%; background:${color}; border:2px solid #fff; box-shadow:0 0 0 1.5px #07121a; margin-top:2px;"></div>
         </div>`;
         return L.divIcon({ html, className: "wpt-div-icon", iconSize: [0, 0], iconAnchor: [0, 0] });
       }
@@ -2202,7 +2215,7 @@
           if (tileLayers[layerKey]) tileLayers[layerKey].addTo(mapEngine);
         }
         document.querySelectorAll(".layer-option").forEach((btn) => btn.classList.toggle("selected", btn.dataset.layer === layerKey));
-        const labelMap = { osm: "OSM", satellite: "SAT", offline: "OFFLINE" };
+        const labelMap = { osm: "OSM", satellite: "SAT", offline: "OFF" };
         document.getElementById("layersBtnLabel").textContent = `CAPAS (${labelMap[layerKey] || "MAP"})`;
         saveState();
         if (notify) showToast(`Capa activa: ${layerKey === "osm" ? "Costero OSM" : layerKey === "satellite" ? "Satélite" : "Carta Offline"}`);
@@ -2259,8 +2272,8 @@
         stopSimulation(false);
         state.httpsWarningDismissed = false;
         updateModeSwitchUI();
-        if (!("geolocation" in navigator)) { state.gpsMode = "error"; updateTopTelemetryUI(); showHttpsWarning("⚠ GPS no soportado. Usa SIMULACIÓN."); return; }
-        if (!window.isSecureContext) { state.gpsMode = "blocked"; updateTopTelemetryUI(); showHttpsWarning("⚠ GPS bloqueado (requiere HTTPS). Usa SIMULACIÓN."); return; }
+        if (!("geolocation" in navigator)) { state.gpsMode = "error"; updateTopTelemetryUI(); showHttpsWarning("⚠ GPS no soportado. Usa SIM para probar la navegación."); return; }
+        if (!window.isSecureContext) { state.gpsMode = "blocked"; updateTopTelemetryUI(); showHttpsWarning("⚠ GPS bloqueado (requiere HTTPS). Usa SIM para probar la navegación."); return; }
         state.gpsMode = "searching"; updateTopTelemetryUI();
         if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
         watchId = navigator.geolocation.watchPosition(
@@ -2283,10 +2296,10 @@
             const m = String(err.message || "").toLowerCase();
             if (m.includes("secure") || m.includes("https") || !window.isSecureContext || err.code === 1) {
               state.gpsMode = "blocked";
-              showHttpsWarning("⚠ GPS bloqueado (requiere HTTPS o permiso). Usa SIMULACIÓN.");
+              showHttpsWarning("⚠ GPS bloqueado (requiere HTTPS o permiso). Usa SIM para probar la navegación.");
             } else {
               state.gpsMode = "error";
-              showToast("Sin señal GPS disponible. Puedes cambiar a SIMULACIÓN.");
+              showToast("Sin señal GPS disponible. Puedes cambiar a SIM.");
             }
             updateTopTelemetryUI();
           },
@@ -2465,7 +2478,7 @@
             document.getElementById("wptSourceTag").textContent = manualCoords.source || "MAPA";
           } else if (state.currentPos) {
             pendingWptCoords = { ...state.currentPos };
-            document.getElementById("wptSourceTag").textContent = state.simActive ? "SIMULACIÓN" : "GPS REAL";
+            document.getElementById("wptSourceTag").textContent = state.simActive ? "SIM" : "GPS REAL";
           } else {
             const c = isLeafletAvailable && mapEngine ? mapEngine.getCenter() : { lat: fallbackView.lat, lng: fallbackView.lon };
             pendingWptCoords = { lat: c.lat, lon: c.lng, alt: null, accuracy: null };
@@ -3038,8 +3051,8 @@
         const accEl = document.getElementById("accReadout"), statusWrap = document.getElementById("signalStatusWrap");
         const cogEl = document.getElementById("cogReadout"), spdEl = document.getElementById("speedReadout"), coordEl = document.getElementById("coordReadout");
 
-        led.className = "brand-led"; statusWrap.className = "signal-pill";
-        if (state.gpsMode === "real") { led.classList.add("live"); statusShortEl.textContent = "OK"; }
+        led.className = "brand-led"; statusWrap.className = "lcd-cell";
+        if (state.gpsMode === "real") { led.classList.add("live"); statusShortEl.textContent = "GPS OK"; }
         else if (state.gpsMode === "sim") { led.classList.add("sim"); statusShortEl.textContent = "SIM"; }
         else if (state.gpsMode === "blocked") { led.classList.add("err"); statusShortEl.textContent = "BLOQUEADO"; statusWrap.classList.add("acc-poor"); }
         else if (state.gpsMode === "error") { led.classList.add("err"); statusShortEl.textContent = "SIN SEÑAL"; statusWrap.classList.add("acc-poor"); }
@@ -3049,11 +3062,11 @@
         if (pos) {
           const acc = pos.accuracy;
           if (acc !== null) {
-            accEl.textContent = ` ±${acc.toFixed(1)}m`;
+            accEl.textContent = `±${acc.toFixed(1)}m`;
             if (acc <= 8) { statusWrap.classList.add("acc-good"); bars.forEach((b) => b.setAttribute("opacity", "1")); }
             else if (acc <= 25) { statusWrap.classList.add("acc-fair"); bars.forEach((b, idx) => b.setAttribute("opacity", idx < 3 ? "1" : "0.25")); }
             else { statusWrap.classList.add("acc-poor"); bars.forEach((b, idx) => b.setAttribute("opacity", idx < 1 ? "1" : "0.25")); }
-          } else accEl.textContent = "";
+          } else { accEl.textContent = "N/D"; }
 
           cogEl.textContent = pos.heading !== null && !Number.isNaN(pos.heading)
             ? `${String(Math.round(pos.heading)).padStart(3, "0")}° ${getCompassCardinal(Math.round(pos.heading))}`
@@ -3062,15 +3075,14 @@
           coordEl.value = formatCoords(pos.lat, pos.lon);
         } else {
           bars.forEach((b) => b.setAttribute("opacity", "0.25"));
-          accEl.textContent = ""; cogEl.textContent = "---° ---"; spdEl.textContent = formatSpeed(0);
-          coordEl.value = state.gpsMode === "blocked" || state.gpsMode === "error" ? "GPS no disponible — cambia a SIMULACIÓN" : "Esperando fijación GPS...";
+          accEl.textContent = "-- m"; cogEl.textContent = "---° ---"; spdEl.textContent = formatSpeed(0);
+          coordEl.value = state.gpsMode === "blocked" || state.gpsMode === "error" ? "GPS no disponible — cambia a SIM" : "Esperando fijación GPS...";
         }
       }
 
       function updateClocks() {
         const now = new Date(), pad = (n) => String(n).padStart(2, "0");
-        document.getElementById("clockMainReadout").textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} · ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}Z`;
-        const subClock = document.getElementById("clockSubReadout"); if (subClock) subClock.textContent = `${pad(now.getUTCDate())}/${pad(now.getUTCMonth() + 1)} UTC`;
+        document.getElementById("clockMainReadout").textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
       }
 
       function updateTrackHUD() {
@@ -3081,14 +3093,14 @@
         dot.className = "rec-dot"; mainBtn.classList.remove("btn-track-rec", "btn-track-pause");
         if (state.trackStatus === "recording") {
           dot.classList.add("recording"); lbl.textContent = "GRABANDO TRACK"; quickBtns.style.display = "flex";
-          pauseBtn.textContent = "PAUSAR"; mainBtn.classList.add("btn-track-rec"); mainLbl.textContent = "PAUSAR TRACK";
+          pauseBtn.textContent = "PAUSAR"; mainBtn.classList.add("btn-track-rec"); mainLbl.textContent = "PAUSAR";
         } else if (state.trackStatus === "paused") {
           dot.classList.add("paused"); lbl.textContent = "TRACK EN PAUSA"; quickBtns.style.display = "flex";
           pauseBtn.textContent = "REANUDAR"; mainBtn.classList.add("btn-track-pause"); mainLbl.textContent = "REANUDAR";
         } else {
           lbl.textContent = state.activeTrack.length > 0 ? "TRACK DETENIDO" : "TRACK LISTO";
           quickBtns.style.display = state.activeTrack.length > 0 ? "flex" : "none";
-          mainLbl.textContent = "INICIAR TRACK";
+          mainLbl.textContent = "TRACK";
         }
 
         const mn = state.trackDistanceKm / 1.852;
@@ -3129,7 +3141,7 @@
           );
         });
         if (filtered.length === 0) {
-          container.innerHTML = `<div class="item-card"><div class="item-meta">No hay waypoints que coincidan. Usa <b>MARCAR PUNTO</b>, toca el mapa o <b>IMPORTAR</b>.</div></div>`;
+          container.innerHTML = `<div class="item-card"><div class="item-meta">No hay waypoints que coincidan. Usa <b>MARCAR</b>, toca el mapa o <b>IMPORTAR</b>.</div></div>`;
           return;
         }
         container.innerHTML = "";

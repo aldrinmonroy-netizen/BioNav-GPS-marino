@@ -2,885 +2,1393 @@
 <html lang="es" data-theme="day">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0052cc" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BioNav GPS Marino — Aldrin Monroy Rospigliosi · Ilo - Perú</title>
-
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f4f7f6" />
+  <title>BioNav GPS Marino — Campo &amp; Embarcación</title>
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" />
-
   <style>
     :root {
-      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-
-      --bg-screen: #eef3f1;
-      --bg-panel: #ffffff;
-      --bg-panel-alt: #e3ebe8;
+      --bg-app: #eef3f1;
+      --bg-panel: rgba(255, 255, 255, 0.94);
+      --bg-panel-solid: #ffffff;
       --bg-lcd: #dce7e3;
-      --border-strong: #0c1924;
-      --border-subtle: #9cb0bd;
-      --text-primary: #07121a;
-      --text-secondary: #2d4454;
-      --text-muted: #516877;
-
+      --bg-btn: #f3f7f6;
+      --bg-btn-hover: #e3ece9;
+      --text-main: #07121a;
+      --text-muted: #3c5160;
+      --border-strong: #07121a;
+      --border-subtle: rgba(7, 18, 26, 0.22);
       --accent-blue: #0052cc;
-      --accent-blue-text: #ffffff;
-      --accent-orange: #ea580c;
-      --accent-green: #059669;
-      --accent-amber: #d97706;
-      --accent-red: #dc2626;
-      --accent-cyan: #0284c7;
-
-      --btn-bg: #f8fafc;
-      --btn-border: #0c1924;
-      --btn-shadow: #0c1924;
-      --tile-filter: contrast(1.04) saturate(1.05);
-      --overlay-backdrop: rgba(7, 18, 26, 0.65);
+      --accent-green: #047857;
+      --accent-amber: #b45309;
+      --accent-red: #b91c1c;
+      --accent-orange: #c2410c;
+      --shadow-hard: 0 3px 0 rgba(7, 18, 26, 0.9);
+      --shadow-soft: 0 6px 18px rgba(7, 18, 26, 0.14);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --topbar-h: 92px;
+      --bottombar-h: 70px;
     }
 
     html[data-theme="night"] {
-      --bg-screen: #080a0c;
-      --bg-panel: #101317;
-      --bg-panel-alt: #161b20;
+      --bg-app: #090c0e;
+      --bg-panel: rgba(15, 19, 24, 0.96);
+      --bg-panel-solid: #11161c;
       --bg-lcd: #0b0e11;
-      --border-strong: #853d00;
-      --border-subtle: #47270b;
-      --text-primary: #ffb000;
-      --text-secondary: #e08200;
-      --text-muted: #b06200;
-
-      --accent-blue: #b45309;
-      --accent-blue-text: #ffd27d;
-      --accent-orange: #c2410c;
-      --accent-green: #15803d;
-      --accent-amber: #b45309;
-      --accent-red: #b91c1c;
-      --accent-cyan: #d97706;
-
-      --btn-bg: #15191e;
-      --btn-border: #964600;
-      --btn-shadow: #3b1900;
-      --tile-filter: brightness(0.52) contrast(1.3) sepia(0.55) hue-rotate(-22deg) saturate(0.85);
-      --overlay-backdrop: rgba(0, 0, 0, 0.82);
+      --bg-btn: #181e26;
+      --bg-btn-hover: #242c37;
+      --text-main: #ffb000;
+      --text-muted: #c87d00;
+      --border-strong: #d97706;
+      --border-subtle: rgba(255, 176, 0, 0.28);
+      --accent-blue: #f59e0b;
+      --accent-green: #eab308;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --accent-orange: #ea580c;
+      --shadow-hard: 0 3px 0 rgba(217, 119, 6, 0.65);
+      --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.7);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-main);
       font-family: var(--font-sans);
-      background: var(--bg-panel);
-      color: var(--text-primary);
       user-select: none;
     }
 
-    #app {
+    input, textarea, select {
+      user-select: text;
+    }
+
+    #map {
       position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100dvh;
-      background: var(--bg-screen);
+      top: var(--topbar-h);
+      left: 0;
+      right: 0;
+      bottom: var(--bottombar-h);
+      z-index: 1;
+      background: var(--bg-app);
     }
 
-    button, input, select, textarea { font-family: inherit; color: inherit; }
-    button { touch-action: manipulation; cursor: pointer; }
+    html[data-theme="night"] .leaflet-tile-pane {
+      filter: brightness(0.62) contrast(1.22) sepia(0.85) hue-rotate(-18deg) saturate(1.45);
+    }
 
-    /* BARRA SUPERIOR */
-    .gps-topbar {
+    html[data-theme="night"] .leaflet-control-attribution {
+      background: rgba(15, 19, 24, 0.85) !important;
+      color: var(--text-muted) !important;
+    }
+
+    html[data-theme="night"] .leaflet-control-attribution a {
+      color: var(--text-main) !important;
+    }
+
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      z-index: 400;
       background: var(--bg-panel);
-      border-bottom: 3px solid var(--border-strong);
-      padding: calc(5px + env(safe-area-inset-top, 0px)) 8px 5px;
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border-strong);
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      z-index: 600;
-      flex-shrink: 0;
+      justify-content: space-between;
+      padding: 5px 8px;
+      gap: 4px;
+      box-shadow: var(--shadow-soft);
     }
 
-    .topbar-brand-row {
+    .top-row-1 {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      min-width: 0;
+      gap: 6px;
+      min-height: 34px;
     }
 
-    .brand-title {
+    .brand-gps-group {
       display: flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title {
       font-weight: 900;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       letter-spacing: 0.04em;
-      text-transform: uppercase;
       white-space: nowrap;
-      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .brand-led {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      border: 2px solid var(--border-strong);
       background: #94a3b8;
+      border: 1.5px solid var(--border-strong);
       flex-shrink: 0;
     }
-    .brand-led.live { background: #10b981; box-shadow: 0 0 8px #10b981; }
-    .brand-led.sim { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-    .brand-led.err { background: #ef4444; }
 
-    .topbar-actions {
-      display: grid;
-      grid-template-columns: repeat(4, auto);
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
+    .brand-led.live {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
     }
 
-    .top-ctrl-btn {
+    .brand-led.sim {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+
+    .brand-led.err {
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    .signal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-lcd);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .signal-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    .signal-bars i {
+      display: block;
+      width: 3px;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    .signal-bars i:nth-child(1) { height: 3px; }
+    .signal-bars i:nth-child(2) { height: 6px; }
+    .signal-bars i:nth-child(3) { height: 8.5px; }
+    .signal-bars i:nth-child(4) { height: 11px; }
+
+    .acc-good { color: var(--accent-green); }
+    .acc-fair { color: var(--accent-amber); }
+    .acc-poor { color: var(--accent-red); }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 2px solid var(--border-strong);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--bg-btn);
+      flex-shrink: 0;
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 5px 8px;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .mode-switch button.active-real {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .mode-switch button.active-sim {
+      background: var(--accent-orange);
+      color: #ffffff;
+    }
+
+    html[data-theme="night"] .mode-switch button.active-real,
+    html[data-theme="night"] .mode-switch button.active-sim {
+      color: #090c0e;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      min-height: 30px;
-      padding: 3px 9px;
-      border: 2px solid var(--border-strong);
-      border-radius: 6px;
-      background: var(--btn-bg);
-      font-size: 0.72rem;
-      font-weight: 900;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      box-shadow: 0 2px 0 var(--btn-shadow);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    .top-ctrl-btn:active { transform: translateY(2px); box-shadow: none; }
-    .top-ctrl-btn.active-real { background: var(--accent-green); color: #ffffff; }
-    .top-ctrl-btn.active-sim { background: var(--accent-amber); color: #ffffff; }
-
-    .https-warning-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: #fef3c7;
-      color: #78350f;
-      border: 2px solid #b45309;
-      border-radius: 6px;
-      padding: 3px 6px;
-      font-size: 0.71rem;
-      font-weight: 800;
-      line-height: 1.2;
-      min-width: 0;
-    }
-
-    html[data-theme="night"] .https-warning-banner {
-      background: #2b1400;
-      color: #ffd27d;
-      border-color: #d97706;
-    }
-
-    .https-warning-banner.visible { display: flex; }
-
-    .https-warning-msg {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      box-shadow: var(--shadow-hard);
       white-space: nowrap;
     }
 
-    .https-warning-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-
-    .warn-mini-btn {
-      border: 1.5px solid var(--border-strong);
-      border-radius: 4px;
-      padding: 2px 6px;
-      min-height: 22px;
-      font-size: 0.66rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      background: var(--bg-panel);
+    .pill-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
     }
-    .warn-mini-btn.sim-go { background: var(--accent-amber); color: #ffffff; }
 
-    .telemetry-strip {
+    .pill-btn:hover {
+      background: var(--bg-btn-hover);
+    }
+
+    .top-row-2 {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: minmax(76px, 0.85fr) minmax(82px, 0.9fr) minmax(150px, 2.2fr) minmax(94px, 1.05fr);
       gap: 5px;
+      align-items: stretch;
     }
 
     .lcd-cell {
       background: var(--bg-lcd);
-      border: 2px solid var(--border-subtle);
+      border: 1.5px solid var(--border-strong);
       border-radius: 6px;
-      padding: 4px 7px;
+      padding: 2px 6px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       min-width: 0;
-      overflow: hidden;
-      gap: 1px;
     }
-
-    .lcd-cell.clickable { cursor: pointer; border-color: var(--border-strong); }
 
     .lcd-label {
-      font-size: 0.63rem;
+      font-size: 0.6rem;
       font-weight: 800;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--text-muted);
-      letter-spacing: 0.03em;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .lcd-label > span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
+      justify-content: space-between;
+      gap: 4px;
     }
 
     .lcd-value {
       font-family: var(--font-mono);
       font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--text-primary);
+      font-weight: 900;
+      line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
     }
 
-    .signal-badge { display: flex; align-items: center; gap: 4px; min-width: 0; }
-    .signal-text-wrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .clock-stack { display: flex; flex-direction: column; gap: 0; min-width: 0; line-height: 1.15; }
-    .clock-main { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .clock-sub { font-family: var(--font-mono); font-size: 0.67rem; font-weight: 800; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .coord-box-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 1px;
+    }
 
-    .acc-good { color: #059669; }
-    .acc-fair { color: #d97706; }
-    .acc-poor { color: #dc2626; }
-    html[data-theme="night"] .acc-good { color: #ffb000; }
-    html[data-theme="night"] .acc-fair { color: #f59e0b; }
-    html[data-theme="night"] .acc-poor { color: #ff453a; }
+    .coord-input-readonly {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 0;
+      outline: none;
+    }
 
-    .coord-bar {
+    .mini-fmt-select {
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      font-weight: 800;
+      padding: 0 2px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    .copy-mini-btn {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .copy-mini-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-mini-btn.copied {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .unit-toggle-inline {
+      border: none;
+      background: transparent;
+      color: var(--accent-blue);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .https-warning-banner {
+      position: fixed;
+      top: calc(var(--topbar-h) + 6px);
+      left: 8px;
+      right: 8px;
+      z-index: 450;
+      background: #fef3c7;
+      color: #451a03;
+      border: 2px solid #92400e;
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-hard);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    html[data-theme="night"] .https-warning-banner {
+      background: #2a1703;
+      color: #fbbf24;
+      border-color: #f59e0b;
+    }
+
+    .https-warning-banner.visible {
+      display: flex;
+    }
+
+    .sim-bar {
+      position: fixed;
+      top: calc(var(--topbar-h) + 6px);
+      left: 8px;
+      z-index: 390;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent-orange);
+      border-radius: 8px;
+      padding: 5px 8px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-hard);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .sim-bar.visible {
+      display: flex;
+    }
+
+    .trip-hud {
+      position: fixed;
+      top: calc(var(--topbar-h) + 46px);
+      left: 8px;
+      z-index: 380;
+      width: 248px;
+      max-width: calc(100vw - 74px);
+      background: var(--bg-panel);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: var(--shadow-hard);
+      overflow: hidden;
+    }
+
+    .trip-hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: var(--bg-lcd);
+      border-bottom: 1.5px solid var(--border-subtle);
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    .rec-status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #64748b;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .rec-dot.recording {
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      animation: pulseRec 1.1s infinite;
+    }
+
+    .rec-dot.paused {
+      background: #f59e0b;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .trip-metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .trip-metric {
+      background: var(--bg-lcd);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 3px 6px;
+    }
+
+    .trip-metric .k {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .trip-metric .v {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .trip-quick-actions {
+      display: flex;
+      gap: 4px;
+      padding: 0 6px 6px 6px;
+    }
+
+    .trip-quick-actions button {
+      flex: 1;
+      padding: 5px 4px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-size: 0.68rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .goto-banner {
+      position: fixed;
+      top: calc(var(--topbar-h) + 46px);
+      left: 264px;
+      right: 64px;
+      z-index: 385;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent-orange);
+      border-radius: 9px;
+      padding: 6px 10px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-hard);
+    }
+
+    .goto-banner.visible {
+      display: flex;
+    }
+
+    @media (max-width: 720px) {
+      .goto-banner {
+        left: 8px;
+        right: 8px;
+        top: calc(var(--topbar-h) + 154px);
+      }
+    }
+
+    .goto-arrow-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-lcd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .goto-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .goto-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .goto-sub {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .map-right-tools {
+      position: fixed;
+      right: 8px;
+      top: calc(var(--topbar-h) + 46px);
+      z-index: 380;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .map-tool-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow-hard);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      gap: 2px;
+    }
+
+    .map-tool-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .map-tool-btn.active {
+      background: var(--accent-orange);
+      color: #ffffff;
+    }
+
+    .tap-mode-hint {
+      position: fixed;
+      bottom: calc(var(--bottombar-h) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 390;
+      background: var(--accent-orange);
+      color: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      box-shadow: var(--shadow-hard);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .tap-mode-hint.visible {
+      display: flex;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--bottombar-h);
+      z-index: 400;
+      background: var(--bg-panel);
+      backdrop-filter: blur(8px);
+      border-top: 2px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: 1.35fr 1.25fr 1fr 0.95fr 0.95fr;
+      gap: 6px;
+      padding: 6px 8px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.16);
+    }
+
+    .action-btn {
+      border: 2px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: var(--shadow-hard);
+      padding: 3px 4px;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .action-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .action-btn .ico {
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+
+    .btn-mark-wpt {
+      background: var(--accent-orange);
+      color: #ffffff;
+    }
+
+    .btn-track-rec {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-track-pause {
+      background: var(--accent-amber);
+      color: #ffffff;
+    }
+
+    .btn-center-on {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    html[data-theme="night"] .btn-mark-wpt,
+    html[data-theme="night"] .btn-track-rec,
+    html[data-theme="night"] .btn-track-pause,
+    html[data-theme="night"] .btn-center-on {
+      color: #090c0e;
+    }
+
+    .gps-drawer {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      bottom: var(--bottombar-h);
+      width: 390px;
+      max-width: 94vw;
+      z-index: 500;
+      background: var(--bg-panel-solid);
+      border-right: 2px solid var(--border-strong);
+      box-shadow: var(--shadow-soft);
+      transform: translateX(-104%);
+      transition: transform 0.22s ease-out;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gps-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--border-strong);
+      background: var(--bg-lcd);
+      gap: 6px;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 2px solid var(--border-strong);
+      background: var(--bg-btn);
+    }
+
+    .drawer-tab {
+      padding: 9px 6px;
+      border: none;
+      border-right: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .drawer-tab:last-child {
+      border-right: none;
+    }
+
+    .drawer-tab.active {
+      background: var(--bg-panel-solid);
+      color: var(--text-main);
+      box-shadow: inset 0 -3px 0 var(--accent-orange);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      border: 2px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--bg-lcd);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 9px;
+    }
+
+    .field-textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .item-card {
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-btn);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .item-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background: var(--bg-lcd);
-      border: 2px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 3px 7px;
-      min-width: 0;
     }
 
-    .coord-input {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: 900;
-      letter-spacing: 0.01em;
-      min-width: 0;
-      flex: 1;
-      background: transparent;
-      border: none;
-      padding: 1px 2px;
-      user-select: text;
-    }
-    .coord-input:focus { outline: 2px solid var(--accent-blue); border-radius: 3px; background: var(--bg-panel); }
-
-    .coord-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .fmt-select { border: 2px solid var(--border-strong); border-radius: 5px; background: var(--bg-panel); font-size: 0.72rem; font-weight: 800; padding: 2px 4px; min-height: 26px; }
-    .icon-mini-btn { border: 2px solid var(--border-strong); border-radius: 5px; background: var(--bg-panel); padding: 2px 7px; min-height: 26px; font-size: 0.7rem; font-weight: 800; }
-    .icon-mini-btn.copied { background: var(--accent-green); color: #ffffff; }
-
-    @media (max-width: 640px) {
-      .gps-topbar { padding: calc(4px + env(safe-area-inset-top, 0px)) 6px 4px; gap: 4px; }
-      .topbar-brand-row { flex-direction: column; align-items: stretch; gap: 4px; }
-      .brand-title { font-size: 0.8rem; line-height: 1.1; }
-      .topbar-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; gap: 4px; }
-      .top-ctrl-btn { min-height: 28px; padding: 3px 3px; font-size: clamp(0.61rem, 2.55vw, 0.72rem); }
-      .telemetry-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-      .lcd-cell { padding: 3px 6px; }
-      .lcd-label { font-size: 0.59rem; }
-      .lcd-value { font-size: clamp(0.72rem, 3.2vw, 0.82rem); }
-      .clock-main { font-size: clamp(0.71rem, 3.1vw, 0.8rem); }
-      .clock-sub { font-size: 0.63rem; }
-      .coord-bar { flex-wrap: wrap; padding: 3px 6px; gap: 4px; }
-      .coord-input { flex: 1 1 100%; width: 100%; font-size: clamp(0.76rem, 3.5vw, 0.86rem); }
-      .coord-controls { width: 100%; justify-content: flex-end; }
-      .fmt-select { flex: 1; min-height: 24px; font-size: 0.68rem; }
-      .icon-mini-btn { min-height: 24px; font-size: 0.68rem; }
-    }
-
-    /* MAPA Y HUDS */
-    .gps-screen {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      overflow: hidden;
-      background: var(--bg-screen);
-    }
-
-    #map { width: 100%; height: 100%; z-index: 1; background: var(--bg-screen); }
-    .leaflet-tile-pane { filter: var(--tile-filter); transition: filter 0.25s ease; }
-
-    .trip-hud {
-      position: absolute;
-      top: 8px;
-      left: 10px;
-      z-index: 450;
-      background: var(--bg-panel);
-      border: 2px solid var(--border-strong);
-      border-radius: 8px;
-      box-shadow: 0 2px 0 var(--btn-shadow);
-      padding: 5px 8px;
-      max-width: calc(100% - 68px);
-      display: flex;
-      flex-direction: column;
+    .cat-tag {
+      display: inline-flex;
+      align-items: center;
       gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
     }
 
-    .trip-hud-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .rec-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
-    .rec-dot.recording { background: #ef4444; animation: pulse-rec 1.1s infinite; }
-    .rec-dot.paused { background: #f59e0b; }
-
-    @keyframes pulse-rec {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.85); }
+    .item-coords {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--bg-lcd);
+      padding: 3px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
     }
 
-    .trip-metrics { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 10px; font-family: var(--font-mono); }
-    .trip-metric-item { display: flex; flex-direction: column; min-width: 0; }
-    .trip-metric-item small { font-family: var(--font-sans); font-size: 0.58rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
-    .trip-metric-item span { font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
-    .trip-quick-btns { display: flex; gap: 5px; margin-top: 2px; flex-wrap: wrap; }
-
-    .mini-action-btn { border: 2px solid var(--border-strong); border-radius: 5px; background: var(--btn-bg); padding: 3px 7px; font-size: 0.69rem; font-weight: 800; text-transform: uppercase; }
-    .mini-action-btn.danger { background: var(--accent-red); color: #fff; }
-    .mini-action-btn.warn { background: var(--accent-amber); color: #fff; }
-    .mini-action-btn.ok { background: var(--accent-green); color: #fff; }
-
-    @media (max-width: 640px) {
-      .trip-hud { top: 6px; left: 8px; padding: 4px 7px; max-width: calc(100% - 62px); }
-      .trip-metrics { grid-template-columns: repeat(2, auto); gap: 2px 10px; }
-      .trip-metric-item span { font-size: 0.71rem; }
+    .item-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      line-height: 1.3;
     }
 
-    .map-side-controls { position: absolute; top: 8px; right: 8px; z-index: 450; display: flex; flex-direction: column; gap: 5px; }
-    .map-fab {
-      width: 42px;
-      height: 42px;
-      border: 2px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-panel);
-      box-shadow: 0 2px 0 var(--btn-shadow);
+    .item-actions {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .mini-action-btn {
+      padding: 4px 7px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-panel-solid);
+      color: var(--text-main);
+      font-size: 0.68rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .mini-action-btn.ok {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .mini-action-btn.warn {
+      background: var(--accent-amber);
+      color: #ffffff;
+    }
+
+    .mini-action-btn.danger {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 700;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      font-size: 1rem;
-      line-height: 1;
-    }
-    .map-fab:active { transform: translateY(2px); box-shadow: none; }
-    .map-fab.active { background: var(--accent-orange); color: #ffffff; }
-    .map-fab small { font-size: 0.52rem; text-transform: uppercase; margin-top: 2px; letter-spacing: 0.02em; }
-
-    @media (max-width: 640px) {
-      .map-side-controls { top: 6px; right: 6px; gap: 4px; }
-      .map-fab { width: 40px; height: 40px; }
+      padding: 12px;
     }
 
-    .tap-mode-hint {
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 470;
-      background: var(--accent-orange);
-      color: #ffffff;
-      border: 2px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 5px 12px;
-      font-size: 0.74rem;
-      font-weight: 900;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-      display: none;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
+    .modal-backdrop.open {
+      display: flex;
     }
-    .tap-mode-hint.visible { display: flex; }
 
-    .sim-bar {
-      position: absolute;
-      bottom: 24px;
-      right: 8px;
-      z-index: 445;
-      background: var(--bg-panel);
-      border: 2px solid var(--accent-amber);
-      border-radius: 8px;
-      padding: 4px 7px;
-      display: none;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      background: var(--bg-panel-solid);
+      color: var(--text-main);
+      border: 2.5px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    .sim-bar.visible { display: flex; }
 
-    .goto-banner {
-      position: absolute;
-      bottom: 64px;
-      left: 10px;
-      right: 10px;
-      max-width: 410px;
-      z-index: 450;
-      background: var(--bg-panel);
-      border: 3px solid var(--accent-orange);
-      border-radius: 8px;
-      padding: 7px 9px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      display: none;
+    .modal-header {
+      display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-lcd);
+      border-bottom: 2px solid var(--border-strong);
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .modal-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 2px solid var(--border-strong);
+      background: var(--bg-lcd);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-    .goto-banner.visible { display: flex; }
-    .goto-arrow-box { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--bg-lcd); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .goto-info { flex: 1; min-width: 0; }
-    .goto-title { font-size: 0.76rem; font-weight: 900; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .goto-stats { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 900; color: var(--accent-orange); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* BOTONERA INFERIOR */
-    .gps-deck {
-      background: var(--bg-panel);
-      border-top: 3px solid var(--border-strong);
-      padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
-      display: grid;
-      grid-template-columns: 1.5fr 1.25fr 1fr 0.95fr 0.95fr;
-      gap: 7px;
-      z-index: 600;
-      flex-shrink: 0;
-    }
-
-    .hw-btn {
-      min-height: 54px;
-      border: 2px solid var(--btn-border);
-      border-radius: 9px;
-      background: var(--btn-bg);
-      box-shadow: 0 3px 0 var(--btn-shadow);
-      padding: 5px 6px;
+    .field-group {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
       gap: 3px;
-      font-size: 0.72rem;
+    }
+
+    .field-group label, .field-sublabel {
+      font-size: 0.7rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
-      text-align: center;
-      line-height: 1.1;
-      transition: transform 0.08s ease;
-      min-width: 0;
-    }
-    .hw-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-shadow); }
-    .hw-btn svg { width: 21px; height: 21px; flex-shrink: 0; }
-    .hw-btn.btn-mark { background: var(--accent-orange); color: #ffffff; flex-direction: row; gap: 7px; font-size: 0.86rem; padding: 6px 10px; }
-    .hw-btn.btn-mark svg { width: 24px; height: 24px; }
-    .hw-btn.btn-track-rec { background: var(--accent-red); color: #ffffff; }
-    .hw-btn.btn-track-pause { background: var(--accent-amber); color: #ffffff; }
-    .hw-btn.btn-center-on { background: var(--accent-blue); color: var(--accent-blue-text); }
-
-    @media (max-width: 640px) {
-      .gps-deck { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 6px 7px calc(6px + env(safe-area-inset-bottom, 0px)); }
-      #btnMarkWpt { grid-column: span 3; min-height: 48px; font-size: 0.82rem; }
-      #btnTrackMain { grid-column: span 3; min-height: 48px; flex-direction: row; gap: 6px; font-size: 0.76rem; }
-      #btnCenterMe, #btnLayers, #btnExport { grid-column: span 2; min-height: 40px; flex-direction: row; gap: 4px; font-size: 0.65rem; padding: 4px 3px; }
-      #btnCenterMe svg, #btnLayers svg, #btnExport svg { width: 16px; height: 16px; }
+      color: var(--text-muted);
     }
 
-    /* DRAWER LATERAL */
-    .gps-drawer {
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(410px, 94vw);
-      background: var(--bg-panel);
-      border-left: 3px solid var(--border-strong);
-      z-index: 700;
-      transform: translateX(102%);
-      transition: transform 0.22s ease;
+    .chips-header-row {
       display: flex;
-      flex-direction: column;
-      box-shadow: -6px 0 24px rgba(0, 0, 0, 0.35);
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
-    .gps-drawer.open { transform: translateX(0); }
 
-    .drawer-header { padding: 10px 12px; border-bottom: 2px solid var(--border-strong); display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--bg-panel-alt); }
-    .drawer-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 2px solid var(--border-strong); background: var(--bg-lcd); }
-    .drawer-tab { padding: 10px 6px; border: none; border-right: 1px solid var(--border-subtle); background: transparent; font-size: 0.78rem; font-weight: 900; text-transform: uppercase; }
-    .drawer-tab:last-child { border-right: none; }
-    .drawer-tab.active { background: var(--accent-blue); color: var(--accent-blue-text); }
+    .clear-chips-btn {
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: var(--bg-btn);
+      color: var(--text-muted);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
 
-    .drawer-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
-    .drawer-footer { padding: 8px 12px; border-top: 2px solid var(--border-subtle); background: var(--bg-panel-alt); font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-align: center; }
+    .clear-chips-btn:hover {
+      background: var(--bg-btn-hover);
+      color: var(--text-main);
+    }
 
-    .tab-pane { display: none; flex-direction: column; gap: 10px; }
-    .tab-pane.active { display: flex; }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
 
-    .filter-row { display: flex; flex-direction: column; gap: 6px; }
-    .field-input, .field-select, .field-textarea { width: 100%; border: 2px solid var(--border-strong); border-radius: 6px; background: var(--bg-panel); padding: 8px 10px; font-size: 0.9rem; font-weight: 600; }
-    .field-textarea { resize: vertical; min-height: 68px; }
-
-    .item-card { background: var(--bg-panel-alt); border: 2px solid var(--border-strong); border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; }
-    .item-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .cat-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 12px; color: #ffffff; }
-    .item-coords { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-secondary); font-weight: 700; }
-    .item-meta { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.35; }
-    .item-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
-
-    #depthProfileCanvas {
-      width: 100%;
-      height: 120px;
-      display: block;
+    .chip-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
       border: 1.5px solid var(--border-strong);
-      border-radius: 6px;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    /* MODALES */
-    .modal-backdrop { position: fixed; inset: 0; z-index: 900; background: var(--overlay-backdrop); display: none; align-items: center; justify-content: center; padding: 12px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { width: min(490px, 100%); max-height: 92dvh; background: var(--bg-panel); border: 3px solid var(--border-strong); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
-    .modal-header { padding: 11px 14px; background: var(--bg-panel-alt); border-bottom: 2px solid var(--border-strong); display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 0.95rem; text-transform: uppercase; }
-    .modal-body { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .modal-footer { padding: 10px 14px; border-top: 2px solid var(--border-strong); background: var(--bg-panel-alt); display: flex; justify-content: flex-end; gap: 8px; }
+    .chip-btn.selected {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px var(--border-strong);
+    }
 
-    .pill-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 9px; border: 2px solid var(--border-strong); border-radius: 6px; background: var(--btn-bg); font-size: 0.74rem; font-weight: 800; text-transform: uppercase; box-shadow: 0 2px 0 var(--btn-shadow); }
-    .pill-btn:active { transform: translateY(2px); box-shadow: none; }
+    html[data-theme="night"] .chip-btn.selected {
+      background: var(--accent-orange);
+      color: #090c0e;
+    }
 
-    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-group label, .field-group .field-sublabel { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); }
-    .chips-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .clear-chips-btn { background: none; border: none; color: var(--accent-cyan); font-size: 0.72rem; font-weight: 900; text-transform: uppercase; padding: 2px 4px; }
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip-btn { min-height: 34px; border: 1.5px solid var(--border-strong); border-radius: 14px; background: var(--bg-lcd); padding: 5px 11px; font-size: 0.74rem; font-weight: 700; }
-    .chip-btn.selected { background: var(--accent-cyan); border-color: var(--border-strong); color: #ffffff; font-weight: 800; }
+    .swatch-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
 
-    .swatch-row { display: flex; gap: 7px; flex-wrap: wrap; }
-    .swatch-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border-strong); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75rem; font-weight: 900; }
-    .swatch-btn.selected { outline: 3px solid var(--text-primary); outline-offset: 2px; }
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.75rem;
+    }
 
-    .layer-option { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border: 2px solid var(--border-strong); border-radius: 8px; background: var(--bg-panel-alt); font-weight: 800; font-size: 0.88rem; text-align: left; }
-    .layer-option.selected { background: var(--accent-blue); color: var(--accent-blue-text); }
+    .swatch-btn.selected {
+      outline: 3px solid var(--accent-orange);
+      outline-offset: 1px;
+    }
 
-    .export-btn-lg { width: 100%; padding: 12px; border: 2px solid var(--border-strong); border-radius: 8px; background: var(--bg-panel-alt); box-shadow: 0 2px 0 var(--btn-shadow); display: flex; align-items: center; justify-content: space-between; text-align: left; font-weight: 800; }
-    .export-btn-lg:active { transform: translateY(2px); box-shadow: none; }
+    .layer-option, .export-btn-lg {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-weight: 900;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .layer-option.selected {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    html[data-theme="night"] .layer-option.selected {
+      background: var(--accent-orange);
+      color: #090c0e;
+    }
 
     .toast {
       position: fixed;
-      bottom: 114px;
+      bottom: calc(var(--bottombar-h) + 12px);
       left: 50%;
-      transform: translateX(-50%) translateY(10px);
-      z-index: 950;
-      background: var(--border-strong);
-      color: #ffffff;
-      padding: 7px 15px;
-      border-radius: 20px;
-      font-size: 0.78rem;
-      font-weight: 800;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 900;
+      background: var(--bg-panel-solid);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      box-shadow: var(--shadow-hard);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 90vw;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 92vw;
       text-align: center;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .leaflet-control-scale-line { border: 2px solid var(--border-strong); border-top: none; background: var(--bg-panel); color: var(--text-primary); font-family: var(--font-mono); font-weight: 800; font-size: 10px; padding: 1px 5px; }
-    .leaflet-control-attribution { font-size: 9px !important; background: rgba(255, 255, 255, 0.78) !important; color: #1e293b !important; padding: 0 4px !important; }
-    html[data-theme="night"] .leaflet-control-attribution { background: rgba(16, 19, 23, 0.85) !important; color: var(--text-muted) !important; }
-    html[data-theme="night"] .leaflet-control-attribution a { color: var(--text-secondary) !important; }
-    .wpt-div-icon { background: transparent; border: none; }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .wpt-div-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+
+    .profile-canvas-wrap {
+      background: var(--bg-lcd);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px;
+    }
+
+    .profile-canvas-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .profile-canvas-actions button {
+      flex: 1;
+      padding: 5px 6px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-btn);
+      color: var(--text-main);
+      font-size: 0.68rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .profile-canvas-actions button:hover {
+      background: var(--bg-btn-hover);
+    }
   </style>
 </head>
 <body>
-  <div id="app">
-    <header class="gps-topbar">
-      <div class="topbar-brand-row">
+  <header class="top-hud" role="banner">
+    <div class="top-row-1">
+      <div class="brand-gps-group">
         <div class="brand-title">
-          <span id="gpsLed" class="brand-led" title="Estado de señal GPS"></span>
-          <span>BIONAV GPS</span>
-          <span style="font-weight:700; opacity:0.75;">MARINO</span>
+          <span id="gpsLed" class="brand-led" title="Estado del receptor GPS"></span>
+          <span>BIONAV</span>
         </div>
-
-        <div class="topbar-actions" role="group" aria-label="Controles de modo y vistas">
-          <button id="btnModeReal" class="top-ctrl-btn active-real" type="button">GPS REAL</button>
-          <button id="btnModeSim" class="top-ctrl-btn" type="button">SIMULACIÓN</button>
-          <button id="btnThemeToggle" class="top-ctrl-btn" type="button">
-            <span id="themeBtnText">☀ DÍA</span>
-          </button>
-          <button id="btnDrawerToggle" class="top-ctrl-btn" type="button">
-            <span>LISTA (<span id="wptCountBadge">0</span>)</span>
-          </button>
+        <div id="signalStatusWrap" class="signal-pill acc-poor" title="Estado GPS y precisión horizontal">
+          <span class="signal-bars" aria-hidden="true">
+            <i id="sigBar1"></i><i id="sigBar2"></i><i id="sigBar3"></i><i id="sigBar4"></i>
+          </span>
+          <span id="gpsStatusShort">BUSCANDO</span>
+          <span id="accReadout"></span>
         </div>
-      </div>
-
-      <div id="httpsWarningBanner" class="https-warning-banner" role="alert">
-        <span id="httpsWarningText" class="https-warning-msg">⚠ GPS bloqueado (requiere HTTPS). Usa SIMULACIÓN.</span>
-        <div class="https-warning-actions">
-          <button id="btnWarningUseSim" class="warn-mini-btn sim-go" type="button">SIMULAR</button>
-          <button id="btnWarningDismiss" class="warn-mini-btn" type="button" aria-label="Cerrar advertencia">×</button>
+        <div class="mode-switch" role="group" aria-label="Modo de posición GPS">
+          <button id="btnModeReal" class="active-real" type="button" title="Usar GPS real del dispositivo">GPS REAL</button>
+          <button id="btnModeSim" type="button" title="Usar simulación de ruta costero-marina">SIMULACIÓN</button>
         </div>
       </div>
 
-      <div class="telemetry-strip">
-        <div class="lcd-cell">
-          <div class="lcd-label"><span>SEÑAL / PRECISIÓN</span></div>
-          <div class="lcd-value signal-badge">
-            <svg width="14" height="12" viewBox="0 0 16 14" style="flex-shrink:0;" aria-hidden="true">
-              <rect id="sigBar1" x="1" y="10" width="3" height="4" fill="currentColor" opacity="0.25"/>
-              <rect id="sigBar2" x="5" y="7" width="3" height="7" fill="currentColor" opacity="0.25"/>
-              <rect id="sigBar3" x="9" y="4" width="3" height="10" fill="currentColor" opacity="0.25"/>
-              <rect id="sigBar4" x="13" y="1" width="3" height="13" fill="currentColor" opacity="0.25"/>
-            </svg>
-            <span id="signalStatusWrap" class="signal-text-wrap">
-              <span id="gpsStatusShort">BUSCANDO</span><span id="accReadout"></span>
-            </span>
-          </div>
-        </div>
+      <div class="top-actions">
+        <button id="btnThemeToggle" class="pill-btn" type="button" title="Cambiar entre modo Día y modo Noche">
+          <span id="themeBtnText">☀ DÍA</span>
+        </button>
+      </div>
+    </div>
 
-        <div class="lcd-cell">
-          <div class="lcd-label"><span>RUMBO / COG</span></div>
-          <div class="lcd-value" id="cogReadout">---° ---</div>
-        </div>
-
-        <div class="lcd-cell clickable" id="btnSpeedUnit" title="Cambiar entre nudos (kn) y km/h">
-          <div class="lcd-label"><span>VELOCIDAD</span><span id="speedUnitBadge">KN ⇄</span></div>
-          <div class="lcd-value" id="speedReadout">0.0 kn</div>
-        </div>
-
-        <div class="lcd-cell">
-          <div class="lcd-label"><span>LOCAL / UTC</span></div>
-          <div class="clock-stack">
-            <div class="clock-main" id="clockMainReadout">--:--:-- · --:--Z</div>
-            <div class="clock-sub" id="clockSubReadout">--/-- UTC</div>
-          </div>
-        </div>
+    <div class="top-row-2">
+      <div class="lcd-cell">
+        <div class="lcd-label"><span>HORA / UTC</span></div>
+        <div class="lcd-value" id="clockMainReadout">--:--:-- · --:--Z</div>
       </div>
 
-      <div class="coord-bar">
-        <input id="coordReadout" class="coord-input" type="text" readonly value="Esperando fijación GPS..." aria-label="Coordenadas actuales" />
-        <div class="coord-controls">
-          <select id="coordFormatSelect" class="fmt-select" aria-label="Formato de coordenadas">
-            <option value="DDM">DD° MM.mmm'</option>
-            <option value="DD">DD.ddddd°</option>
-            <option value="UTM">UTM (WGS84)</option>
+      <div class="lcd-cell">
+        <div class="lcd-label"><span>RUMBO / COG</span></div>
+        <div class="lcd-value" id="cogReadout">---° ---</div>
+      </div>
+
+      <div class="lcd-cell">
+        <div class="lcd-label">
+          <span>COORDENADAS</span>
+          <select id="coordFormatSelect" class="mini-fmt-select" title="Formato de coordenadas">
+            <option value="DDM">DDM</option>
+            <option value="DD">DD</option>
+            <option value="UTM">UTM</option>
           </select>
-          <button id="btnCopyCoords" class="icon-mini-btn" type="button">COPIAR</button>
+        </div>
+        <div class="coord-box-row">
+          <input id="coordReadout" class="coord-input-readonly" type="text" readonly value="Esperando fijación GPS..." aria-label="Coordenadas actuales" />
+          <button id="btnCopyCoords" class="copy-mini-btn" type="button" title="Copiar coordenadas">COPIAR</button>
         </div>
       </div>
-    </header>
 
-    <main class="gps-screen">
-      <div id="map"></div>
-
-      <section class="trip-hud" id="tripHud">
-        <div class="trip-hud-header">
-          <div class="rec-badge">
-            <span id="recDot" class="rec-dot"></span>
-            <span id="trackStatusLabel">TRACK LISTO</span>
-          </div>
-          <button id="btnToggleTripDetails" class="icon-mini-btn" type="button" style="min-height:20px; padding:0 6px;">±</button>
+      <div class="lcd-cell">
+        <div class="lcd-label">
+          <span>VELOCIDAD</span>
+          <button id="btnSpeedUnit" class="unit-toggle-inline" type="button" title="Alternar nudos (kn) y km/h">
+            <span id="speedUnitBadge">KN ⇄</span>
+          </button>
         </div>
-
-        <div id="tripMetricsWrap">
-          <div class="trip-metrics">
-            <div class="trip-metric-item"><small>DISTANCIA</small><span id="hudDist">0.00 km (0.00 mn)</span></div>
-            <div class="trip-metric-item"><small>DURACIÓN</small><span id="hudDuration">00:00:00</span></div>
-            <div class="trip-metric-item"><small>PROM / MÁX</small><span id="hudSpeeds">0.0 / 0.0 kn</span></div>
-            <div class="trip-metric-item"><small>VÉRTICES</small><span id="hudVertices">0 pts</span></div>
-          </div>
-
-          <div class="trip-quick-btns" id="tripQuickBtns" style="display:none;">
-            <button id="btnHudPauseResume" class="mini-action-btn warn" type="button">PAUSAR</button>
-            <button id="btnHudStopSave" class="mini-action-btn danger" type="button">DETENER Y GUARDAR</button>
-            <button id="btnHudClear" class="mini-action-btn" type="button">LIMPIAR</button>
-          </div>
-        </div>
-      </section>
-
-      <div id="tapModeHint" class="tap-mode-hint">
-        <span>TOCA EL MAPA PARA MARCAR PUNTO</span>
-        <button id="btnCancelTapMode" class="mini-action-btn" type="button">CANCELAR</button>
+        <div class="lcd-value" id="speedReadout">0.0 kn</div>
       </div>
+    </div>
+  </header>
 
-      <div class="map-side-controls">
-        <button id="btnZoomIn" class="map-fab" type="button" title="Acercar">+</button>
-        <button id="btnZoomOut" class="map-fab" type="button" title="Alejar">−</button>
-        <button id="btnTapMarkMode" class="map-fab" type="button" title="Marcar tocando en mapa">
-          <span>📍</span><small>MAPA</small>
-        </button>
-        <button id="btnMeasureReset" class="map-fab" type="button" title="Ajustar vista">
-          <span>⛶</span><small>VER TODO</small>
-        </button>
-      </div>
-
-      <div id="simBar" class="sim-bar">
-        <span style="font-size:0.68rem; font-weight:900;">SIM:</span>
-        <button id="btnSimSpeed" class="mini-action-btn warn" type="button">1X</button>
-        <button id="btnSimSeed" class="mini-action-btn ok" type="button">+ ESTACIONES</button>
-      </div>
-
-      <div id="gotoBanner" class="goto-banner">
-        <div class="goto-arrow-box">
-          <svg id="gotoArrowSvg" width="22" height="22" viewBox="0 0 24 24" style="transition: transform 0.2s;">
-            <path d="M12 2L19 20L12 16L5 20L12 2Z" fill="var(--accent-orange)" stroke="var(--border-strong)" stroke-width="1.5"/>
-          </svg>
-        </div>
-        <div class="goto-info">
-          <div class="goto-title" id="gotoTargetTitle">IR A: ---</div>
-          <div class="goto-stats" id="gotoStats">DIST: --- · BRG: ---°</div>
-        </div>
-        <button id="btnCancelGoto" class="mini-action-btn danger" type="button">✕</button>
-      </div>
-
-      <aside id="gpsDrawer" class="gps-drawer" aria-label="Gestión de puntos y tracks">
-        <div class="drawer-header">
-          <strong style="font-size:0.86rem; text-transform:uppercase;">Datos de Campo</strong>
-          <div style="display:flex; gap:5px; align-items:center;">
-            <input id="importFileInput" type="file" accept=".gpx,.geojson,.json,.csv" hidden />
-            <button id="btnImportData" class="pill-btn" style="background:var(--accent-blue); color:#fff;" type="button" title="Importar GPX, GeoJSON o CSV">⬆ IMPORTAR</button>
-            <button id="btnCloseDrawer" class="pill-btn" type="button">✕</button>
-          </div>
-        </div>
-
-        <div class="drawer-tabs">
-          <button class="drawer-tab active" data-tab="waypoints" type="button">PUNTOS</button>
-          <button class="drawer-tab" data-tab="track" type="button">TRACK</button>
-          <button class="drawer-tab" data-tab="history" type="button">HISTORIAL</button>
-        </div>
-
-        <div class="drawer-body">
-          <div id="pane-waypoints" class="tab-pane active">
-            <div class="filter-row">
-              <input id="wptSearchInput" class="field-input" type="search" placeholder="Buscar por código, perfil, etiqueta, nota..." />
-              <select id="wptCatFilter" class="field-select"><option value="ALL">Todas las categorías</option></select>
-            </div>
-            <div id="wptListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-
-          <div id="pane-track" class="tab-pane">
-            <div class="item-card">
-              <strong style="font-size:0.86rem; text-transform:uppercase;">Computador de Track Actual</strong>
-              <div class="item-meta" id="trackDrawerStats">Sin recorrido activo.</div>
-              <div class="item-actions" style="margin-top:6px;">
-                <button id="btnDrawerStart" class="mini-action-btn ok" type="button">INICIAR / REANUDAR</button>
-                <button id="btnDrawerPause" class="mini-action-btn warn" type="button">PAUSAR</button>
-                <button id="btnDrawerSave" class="mini-action-btn danger" type="button">DETENER Y GUARDAR</button>
-                <button id="btnDrawerClear" class="mini-action-btn" type="button">DESCARTAR</button>
-              </div>
-            </div>
-
-            <div class="item-card">
-              <strong style="font-size:0.82rem; text-transform:uppercase;">Perfil de Profundidad / Playa (m)</strong>
-              <div class="item-meta" id="depthProfileNote" style="font-size:0.72rem;">--</div>
-              <canvas id="depthProfileCanvas" width="350" height="120"></canvas>
-              <div class="item-actions" style="margin-top:6px;">
-                <button id="btnSaveProfilePng" class="mini-action-btn ok" type="button">GUARDAR PNG</button>
-                <button id="btnSaveProfileCsv" class="mini-action-btn" type="button">GUARDAR CSV</button>
-              </div>
-            </div>
-
-            <div class="item-card">
-              <strong style="font-size:0.82rem; text-transform:uppercase;">Últimos vértices registrados</strong>
-              <div id="recentVerticesList" class="item-coords" style="line-height:1.5;">---</div>
-            </div>
-          </div>
-
-          <div id="pane-history" class="tab-pane">
-            <div id="historyListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
-          </div>
-        </div>
-
-        <div class="drawer-footer">
-          BioNav GPS Marino · Aldrin Monroy Rospigliosi · Ilo - Perú
-        </div>
-      </aside>
-    </main>
-
-    <footer class="gps-deck">
-      <button id="btnMarkWpt" class="hw-btn btn-mark" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
-          <circle cx="12" cy="11" r="2.2" fill="currentColor"/>
-        </svg>
-        <span>MARCAR PUNTO</span>
-      </button>
-
-      <button id="btnTrackMain" class="hw-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <circle cx="12" cy="12" r="9"/>
-          <circle cx="12" cy="12" r="4" fill="currentColor"/>
-        </svg>
-        <span id="trackBtnLabel">INICIAR TRACK</span>
-      </button>
-
-      <button id="btnCenterMe" class="hw-btn btn-center-on" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <circle cx="12" cy="12" r="7"/>
-          <line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/>
-          <line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
-        </svg>
-        <span id="centerBtnLabel">CENTRAR ON</span>
-      </button>
-
-      <button id="btnLayers" class="hw-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-          <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-          <polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>
-        </svg>
-        <span id="layersBtnLabel">CAPAS</span>
-      </button>
-
-      <button id="btnExport" class="hw-btn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-        <span>EXPORTAR</span>
-      </button>
-    </footer>
+  <div id="httpsWarningBanner" class="https-warning-banner" role="alert">
+    <span id="httpsWarningText">⚠ GPS bloqueado (requiere HTTPS o permiso). Usa SIMULACIÓN para probar la navegación.</span>
+    <div style="display:flex; gap:5px; flex-shrink:0;">
+      <button id="btnWarningUseSim" class="pill-btn" style="height:26px; background:#c2410c; color:#fff;" type="button">USAR SIMULACIÓN</button>
+      <button id="btnWarningDismiss" class="pill-btn" style="height:26px;" type="button">✕</button>
+    </div>
   </div>
+
+  <div id="simBar" class="sim-bar" role="region" aria-label="Controles de simulación">
+    <span>SIMULACIÓN ACTIVA</span>
+    <button id="btnSimSpeed" class="pill-btn" style="height:24px; padding:0 6px;" type="button">1X</button>
+    <button id="btnSimSeed" class="pill-btn" style="height:24px; padding:0 6px;" type="button">+ ESTACIONES</button>
+  </div>
+
+  <aside class="trip-hud" aria-label="Telemetría de track">
+    <div class="trip-hud-header">
+      <div class="rec-status-wrap">
+        <span id="recDot" class="rec-dot"></span>
+        <span id="trackStatusLabel">TRACK LISTO</span>
+      </div>
+      <button id="btnToggleTripDetails" class="copy-mini-btn" type="button" title="Mostrar u ocultar métricas">MÉTRICAS</button>
+    </div>
+    <div id="tripMetricsWrap">
+      <div class="trip-metrics-grid">
+        <div class="trip-metric">
+          <div class="k">DISTANCIA</div>
+          <div class="v" id="hudDist">0.00 km</div>
+        </div>
+        <div class="trip-metric">
+          <div class="k">DURACIÓN</div>
+          <div class="v" id="hudDuration">00:00:00</div>
+        </div>
+        <div class="trip-metric">
+          <div class="k">VEL MED / MÁX</div>
+          <div class="v" id="hudSpeeds">0.0 / 0.0 kn</div>
+        </div>
+        <div class="trip-metric">
+          <div class="k">VÉRTICES</div>
+          <div class="v" id="hudVertices">0 pts</div>
+        </div>
+      </div>
+      <div class="trip-quick-actions" id="tripQuickBtns" style="display:none;">
+        <button id="btnHudPauseResume" type="button">PAUSAR</button>
+        <button id="btnHudStopSave" type="button">GUARDAR</button>
+        <button id="btnHudClear" type="button">LIMPIAR</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="gotoBanner" class="goto-banner" role="region" aria-label="Navegación hacia waypoint">
+    <div class="goto-arrow-box">
+      <svg id="gotoArrowSvg" width="20" height="20" viewBox="0 0 24 24" style="transform: rotate(0deg); transition: transform 0.2s linear;">
+        <path d="M12 2 L19 20 L12 15 L5 20 Z" fill="#c2410c" stroke="#07121a" stroke-width="1.5" />
+      </svg>
+    </div>
+    <div class="goto-info">
+      <div class="goto-title" id="gotoTargetTitle">IR A: ---</div>
+      <div class="goto-sub" id="gotoStats">-- m · BRG ---°</div>
+    </div>
+    <button id="btnCancelGoto" class="pill-btn" style="height:28px; padding:0 7px;" type="button" title="Cancelar navegación">✕</button>
+  </div>
+
+  <div class="map-right-tools" role="toolbar" aria-label="Herramientas de mapa">
+    <button id="btnDrawerToggle" class="map-tool-btn" type="button" title="Abrir lista de Waypoints, Track e Historial">
+      <span>☰</span><span>LISTA</span>
+    </button>
+    <button id="btnImportData" class="map-tool-btn" type="button" title="Importar GPX, GeoJSON o CSV">
+      <span>📥</span><span>IMP</span>
+    </button>
+    <input id="importFileInput" type="file" accept=".gpx,.geojson,.json,.csv" style="display:none;" />
+    <button id="btnZoomIn" class="map-tool-btn" type="button" title="Acercar mapa">
+      <span style="font-size:1.1rem;">+</span>
+    </button>
+    <button id="btnZoomOut" class="map-tool-btn" type="button" title="Alejar mapa">
+      <span style="font-size:1.1rem;">−</span>
+    </button>
+    <button id="btnTapMarkMode" class="map-tool-btn" type="button" title="Tocar un punto en el mapa para marcar waypoint">
+      <span>📍</span><span>TOCAR</span>
+    </button>
+    <button id="btnMeasureReset" class="map-tool-btn" type="button" title="Ajustar vista a track y waypoints">
+      <span>⤢</span><span>AJUSTE</span>
+    </button>
+  </div>
+
+  <div id="tapModeHint" class="tap-mode-hint">
+    <span>TOCA EL MAPA PARA FIJAR COORDENADAS</span>
+    <button id="btnCancelTapMode" class="copy-mini-btn" type="button">CANCELAR</button>
+  </div>
+
+  <main id="map" role="main" aria-label="Mapa de navegación"></main>
+
+  <nav class="bottom-bar" aria-label="Acciones principales">
+    <button id="btnMarkWpt" class="action-btn btn-mark-wpt" type="button">
+      <span class="ico">✚</span><span>MARCAR PUNTO</span>
+    </button>
+    <button id="btnTrackMain" class="action-btn" type="button">
+      <span class="ico">⏺</span><span id="trackBtnLabel">INICIAR TRACK</span>
+    </button>
+    <button id="btnCenterMe" class="action-btn btn-center-on" type="button">
+      <span class="ico">⌖</span><span id="centerBtnLabel">CENTRAR ON</span>
+    </button>
+    <button id="btnLayers" class="action-btn" type="button">
+      <span class="ico">🗺</span><span id="layersBtnLabel">CAPAS</span>
+    </button>
+    <button id="btnExport" class="action-btn" type="button">
+      <span class="ico">💾</span><span>EXPORTAR</span>
+    </button>
+  </nav>
+
+  <section id="gpsDrawer" class="gps-drawer" aria-label="Panel de Waypoints, Track e Historial">
+    <div class="drawer-header">
+      <strong>REGISTRO DE CAMPO</strong>
+      <button id="btnCloseDrawer" class="pill-btn" style="height:28px;" type="button">✕ CERRAR</button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button class="drawer-tab active" data-tab="waypoints" role="tab" type="button">Waypoints (<span id="wptCountBadge">0</span>)</button>
+      <button class="drawer-tab" data-tab="track" role="tab" type="button">Track actual</button>
+      <button class="drawer-tab" data-tab="history" role="tab" type="button">Historial</button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="pane-waypoints" class="tab-pane active">
+        <div class="filter-row">
+          <input id="wptSearchInput" class="field-input" type="search" placeholder="Buscar código, perfil, etiqueta o nota..." />
+          <select id="wptCatFilter" class="field-select" style="max-width:136px;" aria-label="Filtrar por categoría">
+            <option value="ALL">Todas</option>
+          </select>
+        </div>
+        <div id="wptListContainer"></div>
+      </div>
+
+      <div id="pane-track" class="tab-pane">
+        <div class="item-card">
+          <div class="item-card-top"><strong>CONTROL DE TRACK</strong></div>
+          <div class="item-meta" id="trackDrawerStats">Sin track activo.</div>
+          <div class="item-actions">
+            <button id="btnDrawerStart" class="mini-action-btn ok" type="button">INICIAR / REANUDAR</button>
+            <button id="btnDrawerPause" class="mini-action-btn warn" type="button">PAUSAR</button>
+            <button id="btnDrawerSave" class="mini-action-btn" type="button">DETENER Y GUARDAR</button>
+            <button id="btnDrawerClear" class="mini-action-btn danger" type="button">LIMPIAR</button>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-card-top">
+            <strong>PERFIL DE PROFUNDIDAD / COTA</strong>
+            <span class="item-meta" id="depthProfileNote" style="font-size:0.68rem;">--</span>
+          </div>
+          <div class="profile-canvas-wrap">
+            <canvas id="depthProfileCanvas" width="330" height="125" style="width:100%; height:125px; display:block;"></canvas>
+            <div class="profile-canvas-actions">
+              <button id="btnSaveProfilePng" type="button" title="Descargar gráfico del perfil en PNG">⬇ PNG</button>
+              <button id="btnSaveProfileCsv" type="button" title="Descargar tabla del perfil en CSV">⬇ CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="item-card">
+          <div class="item-card-top"><strong>ÚLTIMOS VÉRTICES</strong></div>
+          <div class="item-meta" id="recentVerticesList" style="font-family:var(--font-mono); font-size:0.7rem;">Aún no hay vértices grabados.</div>
+        </div>
+      </div>
+
+      <div id="pane-history" class="tab-pane">
+        <div id="historyListContainer"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- MODAL MARCAR / EDITAR WAYPOINT -->
   <div id="modalWaypoint" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -1028,23 +1536,43 @@
       const STORAGE_KEYS = { STATE: "bionav_gps_v1_state", HISTORY: "bionav_gps_v1_history" };
 
       const CATEGORIES = [
-        { id: "bentonico", label: "Muestreo bentónico / Intermareal", prefix: "BEN", color: "#059669", gpxSym: "Flag, Green", iconChar: "★" },
-        { id: "basura", label: "Basura marina / Plásticos", prefix: "BAS", color: "#9333ea", gpxSym: "Trash", iconChar: "♻" },
-        { id: "oceanografia", label: "Oceanografía / CTD / TSM", prefix: "OCE", color: "#0284c7", gpxSym: "Buoy, White", iconChar: "≈" },
-        { id: "fauna", label: "Avistamiento fauna", prefix: "FAU", color: "#d97706", gpxSym: "Animal Tracks", iconChar: "◈" },
-        { id: "caladero", label: "Caladero / Lance / Observación", prefix: "CAL", color: "#4f46e5", gpxSym: "Anchor", iconChar: "⚓" },
-        { id: "peligro", label: "Peligro / Rompiente / Obstáculo", prefix: "PEL", color: "#dc2626", gpxSym: "Skull and Crossbones", iconChar: "▲" }
+        { id: "bentonico", profile: "costero", label: "Muestreo bentónico / intermareal", prefix: "BEN", color: "#059669", gpxSym: "Flag, Green", iconChar: "★" },
+        { id: "basura_plastico", profile: "costero", label: "Basura marina / plásticos", prefix: "PLA", color: "#9333ea", gpxSym: "Trash", iconChar: "♻" },
+        { id: "linea_costa", profile: "costero", label: "Línea de costa / perfil de playa", prefix: "PER", color: "#0d9488", gpxSym: "Waypoint", iconChar: "〰" },
+        { id: "caladero_lance", profile: "marino_pesca", label: "Caladero / lance / observación", prefix: "LAN", color: "#4f46e5", gpxSym: "Anchor", iconChar: "⚓" },
+        { id: "oceanografia_ctd", profile: "marino_pesca", label: "Oceanografía / CTD / TSM", prefix: "CTD", color: "#0284c7", gpxSym: "Buoy, White", iconChar: "≈" },
+        { id: "peligro_rompiente", profile: "marino_pesca", label: "Peligro / rompiente / obstáculo", prefix: "PEL", color: "#dc2626", gpxSym: "Skull and Crossbones", iconChar: "▲" },
+        { id: "estacion_monitoreo", profile: "evaluaciones", label: "Estación de monitoreo / transecto", prefix: "MON", color: "#2563eb", gpxSym: "Flag, Blue", iconChar: "◎" },
+        { id: "banco_natural", profile: "evaluaciones", label: "Banco natural / evaluación poblacional", prefix: "BNC", color: "#15803d", gpxSym: "Flag, Green", iconChar: "◆" },
+        { id: "avistamiento_fauna", profile: "cuenca", label: "Avistamiento de fauna", prefix: "FAU", color: "#d97706", gpxSym: "Animal Tracks", iconChar: "◈" },
+        { id: "desembocadura_cuenca", profile: "cuenca", label: "Desembocadura / cuenca / estuario", prefix: "EST", color: "#0891b2", gpxSym: "Buoy, White", iconChar: "≋" },
+        { id: "punto_general", profile: "general", label: "Punto de referencia general", prefix: "WPT", color: "#0f172a", gpxSym: "Waypoint", iconChar: "●" }
       ];
 
       const FALLBACK_PROFILES = {
-        costero: { label: "Costero", chips: ["Intermareal arenoso", "Intermareal rocoso", "Línea de marea", "Berma / playa"] },
-        marino_pesca: { label: "Marino / Pesca", chips: ["Zona de pesca / Cala", "Zona de bajeríos", "Fondeo", "Deriva"] },
-        evaluaciones: { label: "Evaluaciones / Monitoreos", chips: ["Cuadrante / Transecto", "Submareal somero", "Fondo duro", "Fondo arenoso"] },
-        cuenca: { label: "Cuenca / Fauna", chips: ["Desembocadura", "Ribera / cauce", "Avistamiento fauna", "Humedal / estuario"] },
-        general: { label: "General", chips: ["Punto de control", "Observación", "Acceso", "Muestra"] }
+        costero: {
+          label: "Costero",
+          chips: ["Intermareal arenoso", "Intermareal rocoso", "Línea de marea", "Berma / playa", "Basura plástica"]
+        },
+        marino_pesca: {
+          label: "Marino / Pesca",
+          chips: ["Zona de pesca / Cala", "Zona de bajeríos", "Fondeo", "Deriva", "CTD / TSM"]
+        },
+        evaluaciones: {
+          label: "Evaluaciones / Monitoreos",
+          chips: ["Cuadrante / Transecto", "Banco natural", "Submareal somero", "Fondo duro", "Fondo arenoso"]
+        },
+        cuenca: {
+          label: "Cuenca / Fauna",
+          chips: ["Desembocadura", "Ribera / cauce", "Avistamiento fauna", "Humedal / estuario"]
+        },
+        general: {
+          label: "General",
+          chips: ["Punto de control", "Observación", "Acceso", "Muestra"]
+        }
       };
 
-      const SWATCH_COLORS = ["#059669", "#9333ea", "#0284c7", "#d97706", "#4f46e5", "#dc2626", "#0f172a", "#0d9488"];
+      const SWATCH_COLORS = ["#059669", "#9333ea", "#0d9488", "#4f46e5", "#0284c7", "#dc2626", "#2563eb", "#15803d", "#d97706", "#0891b2", "#0f172a"];
 
       // Transecto costero-marino en Bahía de Ilo y Punta Coles (Moquegua, Perú)
       const SIM_ROUTE = [
@@ -1062,10 +1590,11 @@
       ];
 
       const SIM_SAMPLE_WPTS = [
-        { name: "BEN-01", category: "bentonico", perfil_id: "evaluaciones", perfil: "Evaluaciones / Monitoreos", etiquetas: ["Submareal somero", "Fondo duro"], lat: -17.69350, lon: -71.37520, depth: -4.2, temp: "16.5 °C · Pradera macroalgas", notes: "Banco natural Punta Coles: pradera Lessonia sp., Pyura chilensis y Concholepas." },
-        { name: "OCE-01", category: "oceanografia", perfil_id: "marino_pesca", perfil: "Marino / Pesca", etiquetas: ["Zona de pesca / Cala"], lat: -17.66920, lon: -71.37380, depth: -12.0, temp: "16.8 °C · S 34.9 PSU", notes: "Estación oceanográfica Bahía de Ilo: perfil CTD y disco Secchi (3.1 m)." },
-        { name: "FAU-01", category: "fauna", perfil_id: "cuenca", perfil: "Cuenca / Fauna", etiquetas: ["Desembocadura"], lat: -17.70260, lon: -71.38120, depth: null, temp: "Pleamar · Grupo mixto", notes: "Apostadero Reserva Punta Coles: Otaria flavescens, pingüino de Humboldt y aves guaneras." },
-        { name: "PEL-01", category: "peligro", perfil_id: "marino_pesca", perfil: "Marino / Pesca", etiquetas: ["Zona de bajeríos"], lat: -17.68150, lon: -71.38020, depth: -1.6, temp: "Oleaje fuerte", notes: "Bajo rocoso con rompiente en borde norte de Punta Coles." }
+        { name: "BNC-01", category: "banco_natural", perfil_id: "evaluaciones", perfil: "Evaluaciones / Monitoreos", etiquetas: ["Banco natural", "Submareal somero"], lat: -17.69350, lon: -71.37520, depth: -4.2, temp: "16.5 °C · Pradera macroalgas", notes: "Banco natural Punta Coles: pradera Lessonia sp., Pyura chilensis y Concholepas." },
+        { name: "CTD-01", category: "oceanografia_ctd", perfil_id: "marino_pesca", perfil: "Marino / Pesca", etiquetas: ["CTD / TSM"], lat: -17.66920, lon: -71.37380, depth: -12.0, temp: "16.8 °C · S 34.9 PSU", notes: "Estación oceanográfica Bahía de Ilo: perfil CTD y disco Secchi (3.1 m)." },
+        { name: "FAU-01", category: "avistamiento_fauna", perfil_id: "cuenca", perfil: "Cuenca / Fauna", etiquetas: ["Avistamiento fauna"], lat: -17.70260, lon: -71.38120, depth: null, temp: "Pleamar · Grupo mixto", notes: "Apostadero Reserva Punta Coles: Otaria flavescens, pingüino de Humboldt y aves guaneras." },
+        { name: "PEL-01", category: "peligro_rompiente", perfil_id: "marino_pesca", perfil: "Marino / Pesca", etiquetas: ["Zona de bajeríos"], lat: -17.68150, lon: -71.38020, depth: -1.6, temp: "Oleaje fuerte", notes: "Bajo rocoso con rompiente en borde norte de Punta Coles." },
+        { name: "PLA-01", category: "basura_plastico", perfil_id: "costero", perfil: "Costero", etiquetas: ["Berma / playa", "Basura plástica"], lat: -17.64880, lon: -71.35860, depth: 0.6, temp: "Llenante · Fragmentos plásticos", notes: "Transecto de acumulación de plásticos en línea de pleamar." }
       ];
 
       const state = {
@@ -1225,8 +1754,83 @@
       }
 
       function formatDistanceShort(km) { return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(2)} km`; }
-      function getCategoryById(id) { return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0]; }
+      function getCategoryById(id) { return CATEGORIES.find((c) => c.id === id) || CATEGORIES.find((c) => c.id === "punto_general") || CATEGORIES[0]; }
       function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+
+      function getCategoriesForProfile(profileKey) {
+        const matches = CATEGORIES.filter((c) => c.profile === profileKey);
+        if (matches.length > 0) return matches;
+        return CATEGORIES.filter((c) => c.id === "punto_general");
+      }
+
+      function populateCategorySelects() {
+        const filterSel = document.getElementById("wptCatFilter");
+        filterSel.innerHTML = `<option value="ALL">Todas</option>`;
+        CATEGORIES.forEach((c) => {
+          const o2 = document.createElement("option");
+          o2.value = c.id;
+          o2.textContent = `${c.prefix} · ${c.label}`;
+          filterSel.appendChild(o2);
+        });
+        rebuildCategoryOptionsForProfile(activeProfileKey, null);
+      }
+
+      function rebuildCategoryOptionsForProfile(profileKey, desiredCatId = null, updateColor = true) {
+        const modalSel = document.getElementById("wptCatSelect");
+        if (!modalSel) return;
+        const profCats = getCategoriesForProfile(profileKey);
+        const generalCat = getCategoryById("punto_general");
+        const orderedCats = [...profCats];
+        if (!orderedCats.some((c) => c.id === generalCat.id)) {
+          orderedCats.push(generalCat);
+        }
+
+        modalSel.innerHTML = "";
+        orderedCats.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.prefix} — ${c.label}`;
+          modalSel.appendChild(opt);
+        });
+
+        let selectedCat = orderedCats[0];
+        if (desiredCatId) {
+          const found = orderedCats.find((c) => c.id === desiredCatId) || CATEGORIES.find((c) => c.id === desiredCatId);
+          if (found) {
+            if (!orderedCats.some((c) => c.id === found.id)) {
+              const extraOpt = document.createElement("option");
+              extraOpt.value = found.id;
+              extraOpt.textContent = `${found.prefix} — ${found.label}`;
+              modalSel.appendChild(extraOpt);
+            }
+            selectedCat = found;
+          }
+        }
+
+        modalSel.value = selectedCat.id;
+        if (updateColor) {
+          selectedSwatchColor = selectedCat.color;
+          renderSwatches();
+        }
+        return selectedCat;
+      }
+
+      function getNextCorrelativeCode(prefix, waypointsList = state.waypoints) {
+        const cleanPrefix = String(prefix || "WPT").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "WPT";
+        const regex = new RegExp(`^${cleanPrefix}[-_ ]?0*(\d+)$`, "i");
+        let maxNum = 0;
+
+        (waypointsList || []).forEach((wpt) => {
+          const code = String((wpt && (wpt.name || wpt.codigo)) || "").trim();
+          const m = code.match(regex);
+          if (m) {
+            const num = parseInt(m[1], 10);
+            if (!Number.isNaN(num) && num > maxNum) maxNum = num;
+          }
+        });
+
+        return `${cleanPrefix}-${String(maxNum + 1).padStart(2, "0")}`;
+      }
 
       function populateProfileSelect() {
         const sel = document.getElementById("wptProfileSelect");
@@ -1261,17 +1865,33 @@
         return [];
       }
 
+      function inferPrefixFromText(pistaExtra = "", profileKey = activeProfileKey, catObj = null) {
+        const txt = String(pistaExtra || "").toLowerCase();
+        if (txt.includes("basura") || txt.includes("plást") || txt.includes("plast") || txt.includes("pla-")) return "PLA";
+        if (txt.includes("línea de costa") || txt.includes("linea de costa") || txt.includes("perfil de playa") || txt.includes("berma") || txt.includes("per-")) return "PER";
+        if (txt.includes("bentón") || txt.includes("benton") || txt.includes("intermareal") || txt.includes("ben-")) return "BEN";
+        if (txt.includes("caladero") || txt.includes("lance") || txt.includes("pesca") || txt.includes("lan-")) return "LAN";
+        if (txt.includes("oceanograf") || txt.includes("ctd") || txt.includes("tsm")) return "CTD";
+        if (txt.includes("peligro") || txt.includes("rompiente") || txt.includes("obstáculo") || txt.includes("obstaculo") || txt.includes("bajerío") || txt.includes("bajero") || txt.includes("pel-")) return "PEL";
+        if (txt.includes("banco natural") || txt.includes("evaluación poblacional") || txt.includes("evaluacion poblacional") || txt.includes("bnc-")) return "BNC";
+        if (txt.includes("monitoreo") || txt.includes("transecto") || txt.includes("mon-")) return "MON";
+        if (txt.includes("fauna") || txt.includes("avistamiento") || txt.includes("fau-")) return "FAU";
+        if (txt.includes("desembocadura") || txt.includes("cuenca") || txt.includes("estuario") || txt.includes("est-")) return "EST";
+        if (txt.includes("general") || txt.includes("referencia") || txt.includes("wpt-")) return "WPT";
+
+        if (catObj && catObj.prefix) {
+          return catObj.prefix.slice(0, 3).toUpperCase();
+        }
+        if (profileKey === "general") return "WPT";
+        const firstProfCat = getCategoriesForProfile(profileKey)[0];
+        return (firstProfCat && firstProfCat.prefix ? firstProfCat.prefix : "WPT").slice(0, 3).toUpperCase();
+      }
+
       function getSuggestedCodeForCurrentForm(pistaExtra = "") {
         const catSel = document.getElementById("wptCatSelect");
         const catObj = catSel ? getCategoryById(catSel.value) : CATEGORIES[0];
-        const pista = pistaExtra || (catObj ? catObj.label : "");
-
-        if (typeof sugerirCodigoWaypoint === "function") {
-          return sugerirCodigoWaypoint(activeProfileKey, pista, state.waypoints);
-        }
-
-        const pref = (catObj && catObj.prefix ? catObj.prefix : "WPT").slice(0, 3).toUpperCase();
-        return `${pref}-${String(state.waypoints.length + 1).padStart(2, "0")}`;
+        const prefix = inferPrefixFromText(pistaExtra || (catObj ? catObj.label : ""), activeProfileKey, catObj);
+        return getNextCorrelativeCode(prefix, state.waypoints);
       }
 
       function refreshAutoWaypointCodeIfNeeded(pistaExtra = "") {
@@ -1324,12 +1944,16 @@
         });
       }
 
-      function syncProfileSelector(profileKey) {
+      function syncProfileSelector(profileKey, options = {}) {
+        const { desiredCatId = null, updateColor = true, rebuildCats = true } = options;
         const catalog = getProfileCatalog();
         activeProfileKey = catalog[profileKey] ? profileKey : (Object.keys(catalog)[0] || "costero");
         if (typeof guardarPerfilActivo === "function") guardarPerfilActivo(activeProfileKey);
         const sel = document.getElementById("wptProfileSelect");
         if (sel) sel.value = activeProfileKey;
+        if (rebuildCats) {
+          rebuildCategoryOptionsForProfile(activeProfileKey, desiredCatId, updateColor);
+        }
         renderProfileChipsUI();
       }
 
@@ -1607,7 +2231,7 @@
           })() : "";
           marker.bindPopup(`<div style="font-family:system-ui,sans-serif; min-width:190px; color:#07121a;">
             <div style="font-weight:900; font-size:13px;">${escapeHtml(wpt.name)}</div>
-            <div style="font-size:11px; font-weight:700; color:${wpt.color || cat.color}; margin-bottom:4px;">${escapeHtml(cat.label)}</div>
+            <div style="font-size:11px; font-weight:700; color:${wpt.color || cat.color}; margin-bottom:4px;">${escapeHtml(cat.prefix)} · ${escapeHtml(cat.label)}</div>
             <div style="font-family:monospace; font-size:11px; background:#eef3f1; padding:3px 5px; border-radius:4px;">${escapeHtml(formatCoords(wpt.lat, wpt.lon))}</div>
             <div style="font-size:11px; margin-top:4px;">${metaParts.join(" · ")}${wpt.notes ? `<div style="margin-top:3px; color:#334155;">${escapeHtml(wpt.notes)}</div>` : ""}${distStr}</div>
             <div style="display:flex; gap:5px; margin-top:7px;">
@@ -1817,12 +2441,12 @@
           document.getElementById("wptSourceTag").textContent = "GUARDADO";
           pendingWptCoords = { lat: wpt.lat, lon: wpt.lon, alt: wpt.alt, accuracy: wpt.accuracy };
           nameInput.value = wpt.name;
-          document.getElementById("wptCatSelect").value = wpt.category;
           document.getElementById("wptDepthInput").value = wpt.depth ?? "";
           document.getElementById("wptTempInput").value = wpt.temp || "";
           document.getElementById("wptNotesInput").value = wpt.comentarios ?? wpt.notes ?? "";
-          selectedSwatchColor = wpt.color || getCategoryById(wpt.category).color;
-          const savedProfile = wpt.perfil_id || activeProfileKey;
+          const catObj = getCategoryById(wpt.category);
+          selectedSwatchColor = wpt.color || catObj.color;
+          const savedProfile = wpt.perfil_id || catObj.profile || activeProfileKey;
           const catalog = getProfileCatalog();
           const validProfile = catalog[savedProfile] ? savedProfile : activeProfileKey;
           const validChips = new Set(getProfileChips(validProfile));
@@ -1832,7 +2456,8 @@
           storedChips.forEach((et) => {
             if (validChips.has(et)) selectedProfileChips.add(et);
           });
-          syncProfileSelector(validProfile);
+          syncProfileSelector(validProfile, { desiredCatId: wpt.category, updateColor: false, rebuildCats: true });
+          renderSwatches();
         } else {
           document.getElementById("wptModalTitle").textContent = "MARCAR WAYPOINT";
           if (manualCoords) {
@@ -1846,17 +2471,14 @@
             pendingWptCoords = { lat: c.lat, lon: c.lng, alt: null, accuracy: null };
             document.getElementById("wptSourceTag").textContent = "CENTRO MAPA";
           }
-          const defaultCat = CATEGORIES[0].id;
-          const defaultCatObj = getCategoryById(defaultCat);
-          document.getElementById("wptCatSelect").value = defaultCat;
           nameInput.dataset.userEdited = "false";
-          selectedSwatchColor = defaultCatObj.color;
           const preferredProfile = (typeof obtenerPerfilGuardado === "function" && obtenerPerfilGuardado()) || activeProfileKey;
-          syncProfileSelector(preferredProfile);
-          nameInput.value = getSuggestedCodeForCurrentForm(defaultCatObj.label);
+          syncProfileSelector(preferredProfile, { desiredCatId: null, updateColor: true, rebuildCats: true });
+          const activeCatObj = getCategoryById(document.getElementById("wptCatSelect").value);
+          nameInput.value = getSuggestedCodeForCurrentForm(activeCatObj.label);
         }
         document.getElementById("wptModalCoords").textContent = formatCoords(pendingWptCoords.lat, pendingWptCoords.lon);
-        renderSwatches(); openModal("modalWaypoint");
+        openModal("modalWaypoint");
         setTimeout(() => nameInput.focus(), 100);
       }
 
@@ -1876,7 +2498,7 @@
         e.preventDefault();
         if (!pendingWptCoords) return;
         const editId = document.getElementById("wptEditId").value;
-        const name = document.getElementById("wptNameInput").value.trim() || "WPT-01";
+        const name = document.getElementById("wptNameInput").value.trim().toUpperCase() || "WPT-01";
         const category = document.getElementById("wptCatSelect").value;
         const depthVal = document.getElementById("wptDepthInput").value.trim();
         const temp = document.getElementById("wptTempInput").value.trim();
@@ -1980,12 +2602,21 @@
         for (const cat of CATEGORIES) {
           if (t.includes(cat.id) || t.includes(cat.prefix.toLowerCase()) || t.includes(cat.label.toLowerCase())) return cat.id;
         }
-        return "bentonico";
+        if (t.includes("basura") || t.includes("plást") || t.includes("plast")) return "basura_plastico";
+        if (t.includes("perfil") || t.includes("costa") || t.includes("playa")) return "linea_costa";
+        if (t.includes("lance") || t.includes("caladero") || t.includes("pesca")) return "caladero_lance";
+        if (t.includes("ocean") || t.includes("ctd") || t.includes("tsm")) return "oceanografia_ctd";
+        if (t.includes("monitoreo") || t.includes("transecto")) return "estacion_monitoreo";
+        if (t.includes("banco") || t.includes("poblacional")) return "banco_natural";
+        if (t.includes("fauna") || t.includes("avistamiento")) return "avistamiento_fauna";
+        if (t.includes("cuenca") || t.includes("estuario") || t.includes("desembocadura")) return "desembocadura_cuenca";
+        if (t.includes("peligro") || t.includes("rompiente") || t.includes("obstáculo")) return "peligro_rompiente";
+        return "punto_general";
       }
 
       function parseCSVLines(csvText) {
         const lines = []; let row = [], cell = "", inQuotes = false;
-        const clean = csvText.replace(/^\uFEFF/, "");
+        const clean = csvText.replace(/^﻿/, "");
         for (let i = 0; i < clean.length; i++) {
           const ch = clean[i], next = clean[i + 1];
           if (inQuotes) {
@@ -1995,8 +2626,12 @@
           } else {
             if (ch === '"') inQuotes = true;
             else if (ch === ",") { row.push(cell); cell = ""; }
-            else if (ch === "\n" || ch === "\r") {
-              if (ch === "\r" && next === "\n") i++;
+            else if (ch === "
+" || ch === "
+") {
+              if (ch === "
+" && next === "
+") i++;
               row.push(cell);
               if (row.some((c) => c.trim() !== "")) lines.push(row);
               row = []; cell = "";
@@ -2136,33 +2771,59 @@
 
       function generateGPX(bundle) {
         const { pts, wpts, trackTitle } = bundle, nowIso = toLocalISOString();
-        let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="BioNav GPS Marino — Aldrin Monroy Rospigliosi, Ilo - Perú" xmlns="http://www.topografix.com/GPX/1/1">\n`;
-        xml += `  <metadata>\n    <name>${xmlEsc(trackTitle)}</name>\n    <author><name>Aldrin Monroy Rospigliosi, Ilo - Perú</name></author>\n    <time>${nowIso}</time>\n  </metadata>\n`;
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="BioNav GPS Marino — Aldrin Monroy Rospigliosi, Ilo - Perú" xmlns="http://www.topografix.com/GPX/1/1">
+`;
+        xml += `  <metadata>
+    <name>${xmlEsc(trackTitle)}</name>
+    <author><name>Aldrin Monroy Rospigliosi, Ilo - Perú</name></author>
+    <time>${nowIso}</time>
+  </metadata>
+`;
         wpts.forEach((w) => {
           const cat = getCategoryById(w.category), descParts = [];
           const etiqStr = w.etiqueta_texto || (Array.isArray(w.etiquetas) ? w.etiquetas.join(" + ") : "");
+          descParts.push(`Código/Prefijo: ${w.name} (${cat.prefix})`);
           if (w.perfil) descParts.push(`Perfil: ${w.perfil}`);
           if (etiqStr) descParts.push(`Etiquetas: ${etiqStr}`);
           if (w.depth !== null && w.depth !== undefined && w.depth !== "") descParts.push(`Prof/Cota: ${w.depth}m`);
           if (w.temp) descParts.push(`Obs: ${w.temp}`);
           const noteText = w.comentarios ?? w.notes ?? "";
           if (noteText) descParts.push(noteText);
-          xml += `  <wpt lat="${w.lat.toFixed(6)}" lon="${w.lon.toFixed(6)}">\n`;
-          if (typeof w.alt === "number") xml += `    <ele>${w.alt.toFixed(2)}</ele>\n`;
-          if (w.timestamp) xml += `    <time>${xmlEsc(w.timestamp)}</time>\n`;
-          xml += `    <name>${xmlEsc(w.name)}</name>\n    <cmt>${xmlEsc(cat.label)}</cmt>\n`;
-          if (descParts.length) xml += `    <desc>${xmlEsc(descParts.join(" | "))}</desc>\n`;
-          xml += `    <sym>${xmlEsc(cat.gpxSym)}</sym>\n    <type>${xmlEsc(w.perfil || cat.label)}</type>\n  </wpt>\n`;
+          xml += `  <wpt lat="${w.lat.toFixed(6)}" lon="${w.lon.toFixed(6)}">
+`;
+          if (typeof w.alt === "number") xml += `    <ele>${w.alt.toFixed(2)}</ele>
+`;
+          if (w.timestamp) xml += `    <time>${xmlEsc(w.timestamp)}</time>
+`;
+          xml += `    <name>${xmlEsc(w.name)}</name>
+    <cmt>${xmlEsc(`${cat.prefix} - ${cat.label}`)}</cmt>
+`;
+          if (descParts.length) xml += `    <desc>${xmlEsc(descParts.join(" | "))}</desc>
+`;
+          xml += `    <sym>${xmlEsc(cat.gpxSym)}</sym>
+    <type>${xmlEsc(w.perfil || cat.label)}</type>
+  </wpt>
+`;
         });
         if (pts.length > 0) {
-          xml += `  <trk>\n    <name>${xmlEsc(trackTitle)}</name>\n    <trkseg>\n`;
+          xml += `  <trk>
+    <name>${xmlEsc(trackTitle)}</name>
+    <trkseg>
+`;
           pts.forEach((p) => {
-            xml += `      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}">\n`;
-            if (typeof p.alt === "number") xml += `        <ele>${p.alt.toFixed(2)}</ele>\n`;
-            if (p.timestamp) xml += `        <time>${xmlEsc(p.timestamp)}</time>\n`;
-            xml += `      </trkpt>\n`;
+            xml += `      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}">
+`;
+            if (typeof p.alt === "number") xml += `        <ele>${p.alt.toFixed(2)}</ele>
+`;
+            if (p.timestamp) xml += `        <time>${xmlEsc(p.timestamp)}</time>
+`;
+            xml += `      </trkpt>
+`;
           });
-          xml += `    </trkseg>\n  </trk>\n`;
+          xml += `    </trkseg>
+  </trk>
+`;
         }
         return xml + `</gpx>`;
       }
@@ -2177,8 +2838,8 @@
             type: "Feature",
             geometry: { type: "Point", coordinates: [Number(w.lon.toFixed(6)), Number(w.lat.toFixed(6))] },
             properties: {
-              id: w.id, tipo: "waypoint", nombre: w.name, categoria: cat.label,
-              perfil_id: w.perfil_id || "", perfil: w.perfil || "",
+              id: w.id, tipo: "waypoint", nombre: w.name, prefijo: cat.prefix, categoria: cat.label,
+              perfil_id: w.perfil_id || cat.profile || "", perfil: w.perfil || "",
               etiquetas: etiqArr, etiqueta_texto: w.etiqueta_texto || etiqArr.join(" + "),
               alt_m: typeof w.alt === "number" ? Number(w.alt.toFixed(2)) : null,
               profundidad_cota_m: w.depth ?? null, observacion_rapida: w.temp || "",
@@ -2201,22 +2862,25 @@
         return JSON.stringify({ type: "FeatureCollection", name: trackTitle, autor: "Aldrin Monroy Rospigliosi, Ilo - Perú", features }, null, 2);
       }
 
-      function csvCell(val) { const s = String(val ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+      function csvCell(val) { const s = String(val ?? ""); return /[",
+
+]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
 
       function generateCSV(bundle) {
         const { pts, wpts, trackTitle } = bundle;
-        const rows = ["id,tipo,nombre,categoria,perfil_id,perfil,etiquetas,lat,lon,alt_m,precision_m,timestamp_local,velocidad_mps,rumbo_deg,comentarios,notas"];
+        const rows = ["id,tipo,nombre,prefijo,categoria,perfil_id,perfil,etiquetas,lat,lon,alt_m,precision_m,timestamp_local,velocidad_mps,rumbo_deg,comentarios,notas"];
         wpts.forEach((w) => {
           const cat = getCategoryById(w.category);
           const etiqStr = w.etiqueta_texto || (Array.isArray(w.etiquetas) ? w.etiquetas.join(" + ") : "");
           const noteText = w.comentarios ?? w.notes ?? "";
           const extra = [w.depth !== null && w.depth !== undefined && w.depth !== "" ? `Prof/Cota:${w.depth}m` : "", w.temp ? `Obs:${w.temp}` : "", noteText].filter(Boolean).join(" | ");
-          rows.push([w.id, "waypoint", w.name, cat.label, w.perfil_id || "", w.perfil || "", etiqStr, w.lat.toFixed(6), w.lon.toFixed(6), typeof w.alt === "number" ? w.alt.toFixed(2) : "", typeof w.accuracy === "number" ? w.accuracy.toFixed(1) : "", w.timestamp || "", "", "", noteText, extra].map(csvCell).join(","));
+          rows.push([w.id, "waypoint", w.name, cat.prefix, cat.label, w.perfil_id || cat.profile || "", w.perfil || "", etiqStr, w.lat.toFixed(6), w.lon.toFixed(6), typeof w.alt === "number" ? w.alt.toFixed(2) : "", typeof w.accuracy === "number" ? w.accuracy.toFixed(1) : "", w.timestamp || "", "", "", noteText, extra].map(csvCell).join(","));
         });
         pts.forEach((p, idx) => {
-          rows.push([`trkpt_${idx + 1}`, "trackpoint", trackTitle, "Track", "", "", "", p.lat.toFixed(6), p.lon.toFixed(6), typeof p.alt === "number" ? p.alt.toFixed(2) : "", typeof p.accuracy === "number" ? p.accuracy.toFixed(1) : "", p.timestamp || "", typeof p.speed === "number" ? p.speed.toFixed(2) : "", typeof p.heading === "number" ? p.heading.toFixed(1) : "", "", ""].map(csvCell).join(","));
+          rows.push([`trkpt_${idx + 1}`, "trackpoint", trackTitle, "TRK", "Track", "", "", "", p.lat.toFixed(6), p.lon.toFixed(6), typeof p.alt === "number" ? p.alt.toFixed(2) : "", typeof p.accuracy === "number" ? p.accuracy.toFixed(1) : "", p.timestamp || "", typeof p.speed === "number" ? p.speed.toFixed(2) : "", typeof p.heading === "number" ? p.heading.toFixed(1) : "", "", ""].map(csvCell).join(","));
         });
-        return "\uFEFF" + rows.join("\r\n");
+        return "﻿" + rows.join("
+");
       }
 
       function triggerFileDownload(filename, content, mimeType) {
@@ -2309,7 +2973,8 @@
           rows.push([s.orden, s.codigo, s.fuente, s.dist_acum_m, s.valor_m.toFixed(2), s.lat.toFixed(6), s.lon.toFixed(6), s.obs].map(csvCell).join(","));
         });
         const filename = `Perfil_Playa_Profundidad_${formatLocalDatePart()}.csv`;
-        triggerFileDownload(filename, "\uFEFF" + rows.join("\r\n"), "text/csv;charset=utf-8");
+        triggerFileDownload(filename, "﻿" + rows.join("
+"), "text/csv;charset=utf-8");
       }
 
       function drawDepthProfile() {
@@ -2593,14 +3258,6 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
       }
 
-      function populateCategorySelects() {
-        const modalSel = document.getElementById("wptCatSelect"), filterSel = document.getElementById("wptCatFilter");
-        CATEGORIES.forEach((c) => {
-          const o1 = document.createElement("option"); o1.value = c.id; o1.textContent = c.label; modalSel.appendChild(o1);
-          const o2 = document.createElement("option"); o2.value = c.id; o2.textContent = c.label; filterSel.appendChild(o2);
-        });
-      }
-
       function bindEvents() {
         document.getElementById("btnThemeToggle").addEventListener("click", () => applyTheme(state.theme === "day" ? "night" : "day"));
         document.getElementById("btnModeReal").addEventListener("click", () => { if (state.simActive) stopSimulation(true); else startRealGPS(); });
@@ -2726,14 +3383,16 @@
 
         document.getElementById("wptProfileSelect").addEventListener("change", (e) => {
           selectedProfileChips.clear();
-          syncProfileSelector(e.target.value);
-          refreshAutoWaypointCodeIfNeeded();
+          syncProfileSelector(e.target.value, { desiredCatId: null, updateColor: true, rebuildCats: true });
+          const activeCatObj = getCategoryById(document.getElementById("wptCatSelect").value);
+          refreshAutoWaypointCodeIfNeeded(activeCatObj.label);
         });
 
         document.getElementById("btnClearProfileChips").addEventListener("click", () => {
           selectedProfileChips.clear();
           renderProfileChipsUI();
-          refreshAutoWaypointCodeIfNeeded();
+          const activeCatObj = getCategoryById(document.getElementById("wptCatSelect").value);
+          refreshAutoWaypointCodeIfNeeded(activeCatObj.label);
         });
 
         document.getElementById("wptCatSelect").addEventListener("change", (e) => {
@@ -2768,7 +3427,7 @@
         loadPersistedData();
         populateCategorySelects();
         populateProfileSelect();
-        syncProfileSelector(activeProfileKey);
+        syncProfileSelector(activeProfileKey, { desiredCatId: null, updateColor: true, rebuildCats: true });
         applyTheme(state.theme);
         document.getElementById("speedUnitBadge").textContent = state.speedUnit === "kn" ? "KN ⇄" : "KM/H ⇄";
         initMap(); bindEvents();

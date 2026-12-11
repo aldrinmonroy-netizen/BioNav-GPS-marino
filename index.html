@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#f4f7f6" />
   <title>BioNav GPS Marino — Campo &amp; Embarcación</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" />
   <style>
     :root {
@@ -1817,7 +1817,7 @@
 
       function getNextCorrelativeCode(prefix, waypointsList = state.waypoints) {
         const cleanPrefix = String(prefix || "WPT").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "WPT";
-        const regex = new RegExp(`^${cleanPrefix}[-_ ]?0*(\d+)$`, "i");
+        const regex = new RegExp(`^${cleanPrefix}[-_ ]?0*(\\d+)$`, "i");
         let maxNum = 0;
 
         (waypointsList || []).forEach((wpt) => {
@@ -2616,7 +2616,7 @@
 
       function parseCSVLines(csvText) {
         const lines = []; let row = [], cell = "", inQuotes = false;
-        const clean = csvText.replace(/^﻿/, "");
+        const clean = csvText.replace(/^\uFEFF/, "");
         for (let i = 0; i < clean.length; i++) {
           const ch = clean[i], next = clean[i + 1];
           if (inQuotes) {
@@ -2859,9 +2859,9 @@
       }
 
       function csvCell(val) {
-  const s = String(val ?? "");
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+        const s = String(val ?? "");
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
 
       function generateCSV(bundle) {
         const { pts, wpts, trackTitle } = bundle;
@@ -2876,7 +2876,7 @@
         pts.forEach((p, idx) => {
           rows.push([`trkpt_${idx + 1}`, "trackpoint", trackTitle, "TRK", "Track", "", "", "", p.lat.toFixed(6), p.lon.toFixed(6), typeof p.alt === "number" ? p.alt.toFixed(2) : "", typeof p.accuracy === "number" ? p.accuracy.toFixed(1) : "", p.timestamp || "", typeof p.speed === "number" ? p.speed.toFixed(2) : "", typeof p.heading === "number" ? p.heading.toFixed(1) : "", "", ""].map(csvCell).join(","));
         });
-        return "﻿" + rows.join("\r\n");
+        return "\uFEFF" + rows.join("\r\n");
       }
 
       function triggerFileDownload(filename, content, mimeType) {
@@ -2969,7 +2969,7 @@
           rows.push([s.orden, s.codigo, s.fuente, s.dist_acum_m, s.valor_m.toFixed(2), s.lat.toFixed(6), s.lon.toFixed(6), s.obs].map(csvCell).join(","));
         });
         const filename = `Perfil_Playa_Profundidad_${formatLocalDatePart()}.csv`;
-        triggerFileDownload(filename, "﻿" + rows.join("\r\n"), "text/csv;charset=utf-8");
+        triggerFileDownload(filename, "\uFEFF" + rows.join("\r\n"), "text/csv;charset=utf-8");
       }
 
       function drawDepthProfile() {
@@ -3038,7 +3038,7 @@
         const accEl = document.getElementById("accReadout"), statusWrap = document.getElementById("signalStatusWrap");
         const cogEl = document.getElementById("cogReadout"), spdEl = document.getElementById("speedReadout"), coordEl = document.getElementById("coordReadout");
 
-        led.className = "brand-led"; statusWrap.className = "signal-text-wrap";
+        led.className = "brand-led"; statusWrap.className = "signal-pill";
         if (state.gpsMode === "real") { led.classList.add("live"); statusShortEl.textContent = "OK"; }
         else if (state.gpsMode === "sim") { led.classList.add("sim"); statusShortEl.textContent = "SIM"; }
         else if (state.gpsMode === "blocked") { led.classList.add("err"); statusShortEl.textContent = "BLOQUEADO"; statusWrap.classList.add("acc-poor"); }

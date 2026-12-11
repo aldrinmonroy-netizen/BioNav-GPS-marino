@@ -1,11 +1,19 @@
 /**
- * BioNav GPS Marino - Configuraci髇 de Perfiles y Exportaci髇
- * Archivo independiente para manejo de contextos de muestreo y etiquetas r醦idas.
+ * BioNav GPS Marino - Configuraci贸n de Perfiles, C贸digos y Exportaci贸n
+ * Archivo independiente para manejo de contextos de muestreo, etiquetas r谩pidas y c贸digos cortos.
  */
 
 const PERFILES_MUESTREO = {
   costero: {
     label: "Costero",
+    defaultPrefix: "BEN",
+    prefixByChip: {
+      "Intermareal arenoso": "BEN",
+      "Intermareal rocoso": "BEN",
+      "Zona de resurgencia": "CTD",
+      "Orilla / Berma": "PER",
+      "Basura marina": "PLA"
+    },
     chips: [
       "Intermareal arenoso",
       "Intermareal rocoso",
@@ -16,9 +24,17 @@ const PERFILES_MUESTREO = {
   },
   marino_pesca: {
     label: "Marino / Pesca",
+    defaultPrefix: "LAN",
+    prefixByChip: {
+      "Zona de pesca / Cala": "LAN",
+      "Zona de bajer铆os": "PEL",
+      "Lance / Red": "LAN",
+      "Avistamiento": "FAU",
+      "Puerto / Desembarque": "EST"
+    },
     chips: [
       "Zona de pesca / Cala",
-      "Zona de bajer韔s",
+      "Zona de bajer铆os",
       "Lance / Red",
       "Avistamiento",
       "Puerto / Desembarque"
@@ -26,7 +42,18 @@ const PERFILES_MUESTREO = {
   },
   evaluaciones: {
     label: "Evaluaciones / Monitoreos",
+    defaultPrefix: "EVA",
+    prefixByChip: {
+      "Estaci贸n de evaluaci贸n": "EVA",
+      "Submareal": "EVA",
+      "Submareal somero": "EVA",
+      "Intermareal": "MON",
+      "Fondo duro": "BNC",
+      "Fondo blando": "BNC",
+      "Fondo mixto": "MON"
+    },
     chips: [
+      "Estaci贸n de evaluaci贸n",
       "Submareal",
       "Submareal somero",
       "Intermareal",
@@ -37,24 +64,54 @@ const PERFILES_MUESTREO = {
   },
   cuenca: {
     label: "Cuenca / Fauna",
+    defaultPrefix: "FAU",
+    prefixByChip: {
+      "Cerca al cauce": "EST",
+      "Desembocadura": "EST",
+      "Ribera / Bosque": "FAU",
+      "Refugio / Puente": "FAU",
+      "Red / Ac煤stica": "MON"
+    },
     chips: [
       "Cerca al cauce",
       "Desembocadura",
       "Ribera / Bosque",
       "Refugio / Puente",
-      "Red / Ac鷖tica"
+      "Red / Ac煤stica"
     ]
   },
   general: {
     label: "General",
+    defaultPrefix: "WPT",
+    prefixByChip: {
+      "Punto de control": "WPT",
+      "Muestreo": "MON",
+      "Referencia": "WPT",
+      "Observaci贸n": "WPT",
+      "Ruta": "PER"
+    },
     chips: [
       "Punto de control",
       "Muestreo",
       "Referencia",
-      "Observaci髇",
+      "Observaci贸n",
       "Ruta"
     ]
   }
+};
+
+const PREFIJOS_POR_CATEGORIA = {
+  "Muestreo bent贸nico / Intermareal": "BEN",
+  "Basura marina / Pl谩sticos": "PLA",
+  "L铆nea de costa / Perfil": "PER",
+  "Caladero / Lance / Observaci贸n": "LAN",
+  "Oceanograf铆a / CTD / TSM": "CTD",
+  "Peligro / Rompiente / Obst谩culo": "PEL",
+  "Estaci贸n de evaluaci贸n": "EVA",
+  "Estaci贸n de monitoreo / Transecto": "MON",
+  "Banco natural / Evaluaci贸n poblacional": "BNC",
+  "Avistamiento fauna": "FAU",
+  "Desembocadura / Cuenca / Estuario": "EST"
 };
 
 const STORAGE_PERFIL_KEY = "bionav_perfil_activo";
@@ -68,6 +125,53 @@ function guardarPerfilActivo(perfilKey) {
   if (PERFILES_MUESTREO[perfilKey]) {
     localStorage.setItem(STORAGE_PERFIL_KEY, perfilKey);
   }
+}
+
+function resolverPrefijoCorto(perfilKey, pista = "") {
+  const perfil = PERFILES_MUESTREO[perfilKey] || PERFILES_MUESTREO.general;
+  const texto = String(pista || "").trim();
+
+  if (texto) {
+    if (perfil.prefixByChip && perfil.prefixByChip[texto]) {
+      return perfil.prefixByChip[texto].slice(0, 3).toUpperCase();
+    }
+    if (PREFIJOS_POR_CATEGORIA[texto]) {
+      return PREFIJOS_POR_CATEGORIA[texto].slice(0, 3).toUpperCase();
+    }
+    const lower = texto.toLowerCase();
+    if (lower.includes("evaluaci")) return "EVA";
+    if (lower.includes("monitore") || lower.includes("transect")) return "MON";
+    if (lower.includes("banco") || lower.includes("poblacion")) return "BNC";
+    if (lower.includes("bent贸n") || lower.includes("benton") || lower.includes("intermareal")) return "BEN";
+    if (lower.includes("pl谩st") || lower.includes("plast") || lower.includes("basura")) return "PLA";
+    if (lower.includes("caladero") || lower.includes("lance")) return "LAN";
+    if (lower.includes("ctd") || lower.includes("tsm") || lower.includes("oceanograf")) return "CTD";
+    if (lower.includes("peligro") || lower.includes("rompiente") || lower.includes("bajer")) return "PEL";
+    if (lower.includes("fauna") || lower.includes("avistamient")) return "FAU";
+    if (lower.includes("cuenca") || lower.includes("desembocadura") || lower.includes("cauce")) return "EST";
+  }
+
+  return (perfil.defaultPrefix || "WPT").slice(0, 3).toUpperCase();
+}
+
+function sugerirCodigoWaypoint(perfilKey, pista = "", puntosExistentes = []) {
+  const prefijo = resolverPrefijoCorto(perfilKey, pista);
+  const patron = new RegExp(`^${prefijo}[-_](\\d+)$`, "i");
+  let maxCorrelativo = 0;
+
+  (puntosExistentes || []).forEach((wp) => {
+    const candidato = String(wp?.nombre ?? wp?.codigo ?? wp?.name ?? wp?.id ?? "").trim();
+    const match = candidato.match(patron);
+    if (match) {
+      const numero = parseInt(match[1], 10);
+      if (Number.isFinite(numero) && numero > maxCorrelativo) {
+        maxCorrelativo = numero;
+      }
+    }
+  });
+
+  const siguiente = String(maxCorrelativo + 1).padStart(2, "0");
+  return `${prefijo}-${siguiente}`;
 }
 
 function enriquecerPuntoConMuestreo(puntoBase, { perfilKey, etiquetas, comentarios }) {

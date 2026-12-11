@@ -589,9 +589,12 @@
 
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-group label { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); }
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-    .chip-btn { border: 1.5px solid var(--border-strong); border-radius: 14px; background: var(--bg-lcd); padding: 3px 9px; font-size: 0.72rem; font-weight: 700; }
+    .field-group label, .field-group .field-sublabel { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: var(--text-secondary); }
+    .chips-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .clear-chips-btn { background: none; border: none; color: var(--accent-cyan); font-size: 0.72rem; font-weight: 900; text-transform: uppercase; padding: 2px 4px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn { min-height: 34px; border: 1.5px solid var(--border-strong); border-radius: 14px; background: var(--bg-lcd); padding: 5px 11px; font-size: 0.74rem; font-weight: 700; }
+    .chip-btn.selected { background: var(--accent-cyan); border-color: var(--border-strong); color: #ffffff; font-weight: 800; }
 
     .swatch-row { display: flex; gap: 7px; flex-wrap: wrap; }
     .swatch-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border-strong); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.75rem; font-weight: 900; }
@@ -790,7 +793,7 @@
         <div class="drawer-body">
           <div id="pane-waypoints" class="tab-pane active">
             <div class="filter-row">
-              <input id="wptSearchInput" class="field-input" type="search" placeholder="Buscar por código, nota..." />
+              <input id="wptSearchInput" class="field-input" type="search" placeholder="Buscar por código, perfil, etiqueta, nota..." />
               <select id="wptCatFilter" class="field-select"><option value="ALL">Todas las categorías</option></select>
             </div>
             <div id="wptListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -905,6 +908,25 @@
         </div>
 
         <div class="field-group">
+          <label for="wptProfileSelect">Perfil de trabajo</label>
+          <select id="wptProfileSelect" class="field-select">
+            <option value="costero">Costero</option>
+            <option value="marino_pesca">Marino / Pesca</option>
+            <option value="evaluaciones">Evaluaciones / Monitoreos</option>
+            <option value="cuenca">Cuenca / Fauna</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <div class="chips-header-row">
+            <span class="field-sublabel">Etiquetas rápidas del perfil (selección múltiple)</span>
+            <button type="button" id="btnClearProfileChips" class="clear-chips-btn">Limpiar</button>
+          </div>
+          <div id="profileChipsContainer" class="quick-chips" role="group" aria-label="Etiquetas del perfil"></div>
+        </div>
+
+        <div class="field-group">
           <label>Color / Icono en mapa</label>
           <div id="wptColorSwatches" class="swatch-row"></div>
         </div>
@@ -916,7 +938,7 @@
           </div>
           <div class="field-group">
             <label for="wptTempInput">Temp. / Marea / Obs. rápida</label>
-            <input id="wptTempInput" class="field-input" type="text" maxlength="60" placeholder="ej. 16.8 °C · Bajamar" />
+            <input id="wptTempInput" class="field-input" type="text" maxlength="120" placeholder="ej. 16.8 °C · Bajamar" />
           </div>
         </div>
 
@@ -935,8 +957,8 @@
         </div>
 
         <div class="field-group">
-          <label for="wptNotesInput">Notas de campo</label>
-          <textarea id="wptNotesInput" class="field-textarea" placeholder="Especies observadas, sustrato, equipo, condiciones del mar..."></textarea>
+          <label for="wptNotesInput">Comentarios / Notas de campo</label>
+          <textarea id="wptNotesInput" class="field-textarea" placeholder="Especies observadas, sustrato, equipo, cauce, faena o condiciones..."></textarea>
         </div>
       </form>
       <div class="modal-footer">
@@ -1000,6 +1022,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
+  <script src="./profiles.js"></script>
 
   <script>
     (function () {
@@ -1034,10 +1057,10 @@
       ];
 
       const SIM_SAMPLE_WPTS = [
-        { name: "BEN-01", category: "bentonico", lat: -17.69350, lon: -71.37520, depth: -4.2, temp: "16.5 °C · Pradera macroalgas", notes: "Banco natural Punta Coles: pradera Lessonia sp., Pyura chilensis y Concholepas." },
-        { name: "OCE-01", category: "oceanografia", lat: -17.66920, lon: -71.37380, depth: -12.0, temp: "16.8 °C · S 34.9 PSU", notes: "Estación oceanográfica Bahía de Ilo: perfil CTD y disco Secchi (3.1 m)." },
-        { name: "FAU-01", category: "fauna", lat: -17.70260, lon: -71.38120, depth: null, temp: "Pleamar · Grupo mixto", notes: "Apostadero Reserva Punta Coles: Otaria flavescens, pingüino de Humboldt y aves guaneras." },
-        { name: "PEL-01", category: "peligro", lat: -17.68150, lon: -71.38020, depth: -1.6, temp: "Oleaje fuerte", notes: "Bajo rocoso con rompiente en borde norte de Punta Coles." }
+        { name: "BEN-01", category: "bentonico", perfil_id: "evaluaciones", perfil: "Evaluaciones / Monitoreos", etiquetas: ["Submareal somero", "Fondo duro"], lat: -17.69350, lon: -71.37520, depth: -4.2, temp: "16.5 °C · Pradera macroalgas", notes: "Banco natural Punta Coles: pradera Lessonia sp., Pyura chilensis y Concholepas." },
+        { name: "OCE-01", category: "oceanografia", perfil_id: "marino_pesca", perfil: "Marino / Pesca", etiquetas: ["Zona de pesca / Cala"], lat: -17.66920, lon: -71.37380, depth: -12.0, temp: "16.8 °C · S 34.9 PSU", notes: "Estación oceanográfica Bahía de Ilo: perfil CTD y disco Secchi (3.1 m)." },
+        { name: "FAU-01", category: "fauna", perfil_id: "cuenca", perfil: "Cuenca / Fauna", etiquetas: ["Desembocadura"], lat: -17.70260, lon: -71.38120, depth: null, temp: "Pleamar · Grupo mixto", notes: "Apostadero Reserva Punta Coles: Otaria flavescens, pingüino de Humboldt y aves guaneras." },
+        { name: "PEL-01", category: "peligro", perfil_id: "marino_pesca", perfil: "Marino / Pesca", etiquetas: ["Zona de bajeríos"], lat: -17.68150, lon: -71.38020, depth: -1.6, temp: "Oleaje fuerte", notes: "Bajo rocoso con rompiente en borde norte de Punta Coles." }
       ];
 
       const state = {
@@ -1067,6 +1090,8 @@
 
       let watchId = null, simTimerId = null, simSegIdx = 0, simSegProgress = 0;
       let pendingWptCoords = null, selectedSwatchColor = CATEGORIES[0].color, wakeLockSentinel = null;
+      let activeProfileKey = typeof obtenerPerfilGuardado === "function" ? obtenerPerfilGuardado() : "costero";
+      let selectedProfileChips = new Set();
 
       function toRad(deg) { return (deg * Math.PI) / 180; }
       function toDeg(rad) { return (rad * 180) / Math.PI; }
@@ -1189,6 +1214,65 @@
       function formatDistanceShort(km) { return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(2)} km`; }
       function getCategoryById(id) { return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0]; }
       function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+
+      function getProfileLabel(profileKey) {
+        if (typeof PERFILES_MUESTREO !== "undefined" && PERFILES_MUESTREO[profileKey]) {
+          return PERFILES_MUESTREO[profileKey].label;
+        }
+        return "General";
+      }
+
+      function getProfileChips(profileKey) {
+        if (typeof PERFILES_MUESTREO !== "undefined" && PERFILES_MUESTREO[profileKey]) {
+          return PERFILES_MUESTREO[profileKey].chips || [];
+        }
+        return [];
+      }
+
+      function renderProfileChipsUI() {
+        const container = document.getElementById("profileChipsContainer");
+        if (!container) return;
+        const chips = getProfileChips(activeProfileKey);
+        container.innerHTML = "";
+
+        chips.forEach((chipLabel) => {
+          const isSel = selectedProfileChips.has(chipLabel);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn" + (isSel ? " selected" : "");
+          btn.textContent = chipLabel;
+          btn.setAttribute("aria-pressed", isSel ? "true" : "false");
+
+          btn.addEventListener("click", () => {
+            const tempInput = document.getElementById("wptTempInput");
+            if (selectedProfileChips.has(chipLabel)) {
+              selectedProfileChips.delete(chipLabel);
+              btn.classList.remove("selected");
+              btn.setAttribute("aria-pressed", "false");
+            } else {
+              selectedProfileChips.add(chipLabel);
+              btn.classList.add("selected");
+              btn.setAttribute("aria-pressed", "true");
+              if (tempInput) {
+                const currentParts = tempInput.value.split("·").map((s) => s.trim()).filter(Boolean);
+                if (!currentParts.includes(chipLabel)) {
+                  tempInput.value = currentParts.length ? `${tempInput.value} · ${chipLabel}` : chipLabel;
+                }
+              }
+            }
+          });
+
+          container.appendChild(btn);
+        });
+      }
+
+      function syncProfileSelector(profileKey) {
+        activeProfileKey = (typeof PERFILES_MUESTREO !== "undefined" && PERFILES_MUESTREO[profileKey]) ? profileKey : "costero";
+        if (typeof guardarPerfilActivo === "function") guardarPerfilActivo(activeProfileKey);
+        const sel = document.getElementById("wptProfileSelect");
+        if (sel) sel.value = activeProfileKey;
+        renderProfileChipsUI();
+      }
 
       function copyTextRobust(text, onSuccess, onManualFallback) {
         const str = String(text ?? "");
@@ -1454,6 +1538,7 @@
           const cat = getCategoryById(wpt.category);
           const marker = L.marker([wpt.lat, wpt.lon], { icon: createWaypointDivIcon(wpt) });
           const metaParts = [];
+          if (wpt.perfil) metaParts.push(`Perfil: <b>${escapeHtml(wpt.perfil)}</b>`);
           if (wpt.depth !== null && wpt.depth !== "" && !Number.isNaN(Number(wpt.depth))) metaParts.push(`Prof/Cota: <b>${wpt.depth} m</b>`);
           if (wpt.temp) metaParts.push(`Obs: <b>${escapeHtml(wpt.temp)}</b>`);
           const distStr = state.currentPos ? (() => {
@@ -1667,6 +1752,8 @@
       function openWaypointModal(editId = null, manualCoords = null) {
         const form = document.getElementById("wptForm");
         form.reset(); document.getElementById("wptEditId").value = editId || "";
+        selectedProfileChips.clear();
+
         if (editId) {
           const wpt = state.waypoints.find((w) => w.id === editId);
           if (!wpt) return;
@@ -1677,8 +1764,13 @@
           document.getElementById("wptCatSelect").value = wpt.category;
           document.getElementById("wptDepthInput").value = wpt.depth ?? "";
           document.getElementById("wptTempInput").value = wpt.temp || "";
-          document.getElementById("wptNotesInput").value = wpt.notes || "";
+          document.getElementById("wptNotesInput").value = wpt.comentarios ?? wpt.notes ?? "";
           selectedSwatchColor = wpt.color || getCategoryById(wpt.category).color;
+          const savedProfile = wpt.perfil_id || activeProfileKey;
+          if (Array.isArray(wpt.etiquetas)) {
+            wpt.etiquetas.forEach((et) => selectedProfileChips.add(et));
+          }
+          syncProfileSelector(savedProfile);
         } else {
           document.getElementById("wptModalTitle").textContent = "MARCAR WAYPOINT";
           if (manualCoords) {
@@ -1696,6 +1788,8 @@
           document.getElementById("wptCatSelect").value = defaultCat;
           document.getElementById("wptNameInput").value = suggestNextWptCode(defaultCat);
           selectedSwatchColor = CATEGORIES[0].color;
+          const preferredProfile = typeof obtenerPerfilGuardado === "function" ? obtenerPerfilGuardado() : activeProfileKey;
+          syncProfileSelector(preferredProfile);
         }
         document.getElementById("wptModalCoords").textContent = formatCoords(pendingWptCoords.lat, pendingWptCoords.lon);
         renderSwatches(); openModal("modalWaypoint");
@@ -1723,16 +1817,47 @@
         const depthVal = document.getElementById("wptDepthInput").value.trim();
         const temp = document.getElementById("wptTempInput").value.trim();
         const notes = document.getElementById("wptNotesInput").value.trim();
+        const etiquetasArr = Array.from(selectedProfileChips);
+        const perfilLabel = getProfileLabel(activeProfileKey);
+
         if (editId) {
           const idx = state.waypoints.findIndex((w) => w.id === editId);
-          if (idx !== -1) state.waypoints[idx] = { ...state.waypoints[idx], name, category, color: selectedSwatchColor, depth: depthVal === "" ? null : Number(depthVal), temp, notes };
+          if (idx !== -1) {
+            state.waypoints[idx] = {
+              ...state.waypoints[idx],
+              name,
+              category,
+              color: selectedSwatchColor,
+              depth: depthVal === "" ? null : Number(depthVal),
+              temp,
+              notes,
+              comentarios: notes,
+              perfil_id: activeProfileKey,
+              perfil: perfilLabel,
+              etiquetas: etiquetasArr,
+              etiqueta_texto: etiquetasArr.join(" + ")
+            };
+          }
           showToast(`Waypoint "${name}" actualizado.`);
         } else {
-          state.waypoints.unshift({
-            id: `wpt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name, category, color: selectedSwatchColor,
-            lat: pendingWptCoords.lat, lon: pendingWptCoords.lon, alt: pendingWptCoords.alt ?? null, accuracy: pendingWptCoords.accuracy ?? null,
-            depth: depthVal === "" ? null : Number(depthVal), temp, notes, timestamp: toLocalISOString()
-          });
+          const nuevoBase = {
+            id: `wpt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            category,
+            color: selectedSwatchColor,
+            lat: pendingWptCoords.lat,
+            lon: pendingWptCoords.lon,
+            alt: pendingWptCoords.alt ?? null,
+            accuracy: pendingWptCoords.accuracy ?? null,
+            depth: depthVal === "" ? null : Number(depthVal),
+            temp,
+            notes,
+            timestamp: toLocalISOString()
+          };
+          const puntoFinal = typeof enriquecerPuntoConMuestreo === "function"
+            ? enriquecerPuntoConMuestreo(nuevoBase, { perfilKey: activeProfileKey, etiquetas: etiquetasArr, comentarios: notes })
+            : { ...nuevoBase, perfil_id: activeProfileKey, perfil: perfilLabel, etiquetas: etiquetasArr, etiqueta_texto: etiquetasArr.join(" + "), comentarios: notes };
+          state.waypoints.unshift(puntoFinal);
           showToast(`Waypoint "${name}" guardado.`);
         }
         closeModal("modalWaypoint"); saveState(); renderWaypointsOnMap(); renderWaypointsList(); updateGotoNavigationUI(); drawDepthProfile();
@@ -1836,7 +1961,7 @@
                 importedWpts.push({
                   id: `wpt_imp_${Date.now()}_${idx}`, name, category: catId, color: getCategoryById(catId).color,
                   lat, lon, alt: Number.isNaN(eleVal) ? null : eleVal, accuracy: null, depth: null, temp: "",
-                  notes: desc, timestamp: node.querySelector("time")?.textContent || toLocalISOString()
+                  notes: desc, comentarios: desc, timestamp: node.querySelector("time")?.textContent || toLocalISOString()
                 });
               });
               doc.querySelectorAll("trk").forEach((trkNode, tIdx) => {
@@ -1859,10 +1984,12 @@
                   const [lon, lat] = f.geometry.coordinates;
                   if (typeof lat !== "number" || typeof lon !== "number") return;
                   const name = p.nombre || p.name || `IMP-${idx + 1}`, catId = mapCategoryFromText(p.categoria || p.category || name);
+                  const noteVal = p.comentarios ?? p.notas ?? p.description ?? "";
                   importedWpts.push({
                     id: `wpt_imp_${Date.now()}_${idx}`, name, category: catId, color: getCategoryById(catId).color,
                     lat, lon, alt: typeof p.alt_m === "number" ? p.alt_m : null, accuracy: typeof p.precision_m === "number" ? p.precision_m : null,
-                    depth: p.profundidad_cota_m ?? null, temp: p.observacion_rapida || "", notes: p.notas || p.description || "",
+                    depth: p.profundidad_cota_m ?? null, temp: p.observacion_rapida || "", notes: noteVal, comentarios: noteVal,
+                    perfil_id: p.perfil_id || "", perfil: p.perfil || "", etiquetas: Array.isArray(p.etiquetas) ? p.etiquetas : [],
                     timestamp: p.timestamp_iso || toLocalISOString()
                   });
                 } else if (f.geometry.type === "LineString" || f.geometry.type === "Polygon") {
@@ -1889,10 +2016,14 @@
                     });
                   } else {
                     const name = cols[idxOf("nombre")] || `CSV-${r}`, catId = mapCategoryFromText(cols[idxOf("categoria")] || name);
+                    const noteVal = cols[idxOf("comentarios")] || cols[idxOf("notas")] || "";
                     importedWpts.push({
                       id: `wpt_imp_${Date.now()}_${r}`, name, category: catId, color: getCategoryById(catId).color,
                       lat, lon, alt: parseFloat(cols[idxOf("alt_m")]) || null, accuracy: parseFloat(cols[idxOf("precision_m")]) || null,
-                      depth: null, temp: "", notes: cols[idxOf("notas")] || "", timestamp: cols[idxOf("timestamp_iso")] || toLocalISOString()
+                      depth: null, temp: "", notes: noteVal, comentarios: noteVal,
+                      perfil_id: cols[idxOf("perfil_id")] || "", perfil: cols[idxOf("perfil")] || "",
+                      etiqueta_texto: cols[idxOf("etiquetas")] || "",
+                      timestamp: cols[idxOf("timestamp_iso")] || toLocalISOString()
                     });
                   }
                 }
@@ -1945,15 +2076,19 @@
         xml += `  <metadata>\n    <name>${xmlEsc(trackTitle)}</name>\n    <author><name>Aldrin Monroy Rospigliosi, Ilo - Perú</name></author>\n    <time>${nowIso}</time>\n  </metadata>\n`;
         wpts.forEach((w) => {
           const cat = getCategoryById(w.category), descParts = [];
+          const etiqStr = w.etiqueta_texto || (Array.isArray(w.etiquetas) ? w.etiquetas.join(" + ") : "");
+          if (w.perfil) descParts.push(`Perfil: ${w.perfil}`);
+          if (etiqStr) descParts.push(`Etiquetas: ${etiqStr}`);
           if (w.depth !== null && w.depth !== undefined && w.depth !== "") descParts.push(`Prof/Cota: ${w.depth}m`);
           if (w.temp) descParts.push(`Obs: ${w.temp}`);
-          if (w.notes) descParts.push(w.notes);
+          const noteText = w.comentarios ?? w.notes ?? "";
+          if (noteText) descParts.push(noteText);
           xml += `  <wpt lat="${w.lat.toFixed(6)}" lon="${w.lon.toFixed(6)}">\n`;
           if (typeof w.alt === "number") xml += `    <ele>${w.alt.toFixed(2)}</ele>\n`;
           if (w.timestamp) xml += `    <time>${xmlEsc(w.timestamp)}</time>\n`;
           xml += `    <name>${xmlEsc(w.name)}</name>\n    <cmt>${xmlEsc(cat.label)}</cmt>\n`;
           if (descParts.length) xml += `    <desc>${xmlEsc(descParts.join(" | "))}</desc>\n`;
-          xml += `    <sym>${xmlEsc(cat.gpxSym)}</sym>\n    <type>${xmlEsc(cat.label)}</type>\n  </wpt>\n`;
+          xml += `    <sym>${xmlEsc(cat.gpxSym)}</sym>\n    <type>${xmlEsc(w.perfil || cat.label)}</type>\n  </wpt>\n`;
         });
         if (pts.length > 0) {
           xml += `  <trk>\n    <name>${xmlEsc(trackTitle)}</name>\n    <trkseg>\n`;
@@ -1972,15 +2107,19 @@
         const { pts, wpts, trackTitle } = bundle, features = [];
         wpts.forEach((w) => {
           const cat = getCategoryById(w.category);
+          const etiqArr = Array.isArray(w.etiquetas) ? w.etiquetas : (w.etiqueta_texto ? String(w.etiqueta_texto).split(" + ") : []);
+          const noteText = w.comentarios ?? w.notes ?? "";
           features.push({
             type: "Feature",
             geometry: { type: "Point", coordinates: [Number(w.lon.toFixed(6)), Number(w.lat.toFixed(6))] },
             properties: {
               id: w.id, tipo: "waypoint", nombre: w.name, categoria: cat.label,
+              perfil_id: w.perfil_id || "", perfil: w.perfil || "",
+              etiquetas: etiqArr, etiqueta_texto: w.etiqueta_texto || etiqArr.join(" + "),
               alt_m: typeof w.alt === "number" ? Number(w.alt.toFixed(2)) : null,
               profundidad_cota_m: w.depth ?? null, observacion_rapida: w.temp || "",
               precision_m: typeof w.accuracy === "number" ? Number(w.accuracy.toFixed(1)) : null,
-              timestamp_local: w.timestamp || "", notas: w.notes || ""
+              timestamp_local: w.timestamp || "", comentarios: noteText, notas: noteText
             }
           });
         });
@@ -2002,14 +2141,16 @@
 
       function generateCSV(bundle) {
         const { pts, wpts, trackTitle } = bundle;
-        const rows = ["id,tipo,nombre,categoria,lat,lon,alt_m,precision_m,timestamp_local,velocidad_mps,rumbo_deg,notas"];
+        const rows = ["id,tipo,nombre,categoria,perfil_id,perfil,etiquetas,lat,lon,alt_m,precision_m,timestamp_local,velocidad_mps,rumbo_deg,comentarios,notas"];
         wpts.forEach((w) => {
           const cat = getCategoryById(w.category);
-          const extra = [w.depth !== null && w.depth !== undefined && w.depth !== "" ? `Prof/Cota:${w.depth}m` : "", w.temp ? `Obs:${w.temp}` : "", w.notes || ""].filter(Boolean).join(" | ");
-          rows.push([w.id, "waypoint", w.name, cat.label, w.lat.toFixed(6), w.lon.toFixed(6), typeof w.alt === "number" ? w.alt.toFixed(2) : "", typeof w.accuracy === "number" ? w.accuracy.toFixed(1) : "", w.timestamp || "", "", "", extra].map(csvCell).join(","));
+          const etiqStr = w.etiqueta_texto || (Array.isArray(w.etiquetas) ? w.etiquetas.join(" + ") : "");
+          const noteText = w.comentarios ?? w.notes ?? "";
+          const extra = [w.depth !== null && w.depth !== undefined && w.depth !== "" ? `Prof/Cota:${w.depth}m` : "", w.temp ? `Obs:${w.temp}` : "", noteText].filter(Boolean).join(" | ");
+          rows.push([w.id, "waypoint", w.name, cat.label, w.perfil_id || "", w.perfil || "", etiqStr, w.lat.toFixed(6), w.lon.toFixed(6), typeof w.alt === "number" ? w.alt.toFixed(2) : "", typeof w.accuracy === "number" ? w.accuracy.toFixed(1) : "", w.timestamp || "", "", "", noteText, extra].map(csvCell).join(","));
         });
         pts.forEach((p, idx) => {
-          rows.push([`trkpt_${idx + 1}`, "trackpoint", trackTitle, "Track", p.lat.toFixed(6), p.lon.toFixed(6), typeof p.alt === "number" ? p.alt.toFixed(2) : "", typeof p.accuracy === "number" ? p.accuracy.toFixed(1) : "", p.timestamp || "", typeof p.speed === "number" ? p.speed.toFixed(2) : "", typeof p.heading === "number" ? p.heading.toFixed(1) : "", ""].map(csvCell).join(","));
+          rows.push([`trkpt_${idx + 1}`, "trackpoint", trackTitle, "Track", "", "", "", p.lat.toFixed(6), p.lon.toFixed(6), typeof p.alt === "number" ? p.alt.toFixed(2) : "", typeof p.accuracy === "number" ? p.accuracy.toFixed(1) : "", p.timestamp || "", typeof p.speed === "number" ? p.speed.toFixed(2) : "", typeof p.heading === "number" ? p.heading.toFixed(1) : "", "", ""].map(csvCell).join(","));
         });
         return "\uFEFF" + rows.join("\r\n");
       }
@@ -2251,7 +2392,18 @@
         document.getElementById("wptCountBadge").textContent = state.waypoints.length;
         const container = document.getElementById("wptListContainer");
         const q = document.getElementById("wptSearchInput").value.trim().toLowerCase(), catFilter = document.getElementById("wptCatFilter").value;
-        const filtered = state.waypoints.filter((w) => (catFilter === "ALL" || w.category === catFilter) && (!q || w.name.toLowerCase().includes(q) || (w.notes && w.notes.toLowerCase().includes(q)) || (w.temp && w.temp.toLowerCase().includes(q))));
+        const filtered = state.waypoints.filter((w) => {
+          const etiqStr = w.etiqueta_texto || (Array.isArray(w.etiquetas) ? w.etiquetas.join(" + ") : "");
+          const noteStr = w.comentarios ?? w.notes ?? "";
+          return (catFilter === "ALL" || w.category === catFilter) && (
+            !q ||
+            w.name.toLowerCase().includes(q) ||
+            (w.perfil && w.perfil.toLowerCase().includes(q)) ||
+            (etiqStr && etiqStr.toLowerCase().includes(q)) ||
+            (noteStr && noteStr.toLowerCase().includes(q)) ||
+            (w.temp && w.temp.toLowerCase().includes(q))
+          );
+        });
         if (filtered.length === 0) {
           container.innerHTML = `<div class="item-card"><div class="item-meta">No hay waypoints que coincidan. Usa <b>MARCAR PUNTO</b>, toca el mapa o <b>IMPORTAR</b>.</div></div>`;
           return;
@@ -2266,11 +2418,15 @@
             return `<span> · <b>${formatDistanceShort(dKm)}</b> (${Math.round(brg)}° ${getCompassCardinal(brg)})</span>`;
           })() : "";
           const metaBits = [];
+          const etiqStr = w.etiqueta_texto || (Array.isArray(w.etiquetas) ? w.etiquetas.join(" + ") : "");
+          if (w.perfil) metaBits.push(`Perfil: ${escapeHtml(w.perfil)}`);
+          if (etiqStr) metaBits.push(`Etiquetas: ${escapeHtml(etiqStr)}`);
           if (w.depth !== null && w.depth !== undefined && w.depth !== "") metaBits.push(`Prof/Cota: ${w.depth} m`);
           if (w.temp) metaBits.push(escapeHtml(w.temp));
+          const noteText = w.comentarios ?? w.notes ?? "";
           card.innerHTML = `<div class="item-card-top"><div><strong style="font-size:0.95rem;">${escapeHtml(w.name)}</strong>${navDistHtml}</div><span class="cat-tag" style="background:${w.color || cat.color};">${cat.iconChar} ${cat.prefix}</span></div>
             <div class="item-coords">${escapeHtml(formatCoords(w.lat, w.lon))}</div>
-            <div class="item-meta"><div>${escapeHtml(cat.label)}</div>${metaBits.length ? `<div><b>${metaBits.join(" · ")}</b></div>` : ""}${w.notes ? `<div>${escapeHtml(w.notes)}</div>` : ""}</div>
+            <div class="item-meta"><div>${escapeHtml(cat.label)}</div>${metaBits.length ? `<div><b>${metaBits.join(" · ")}</b></div>` : ""}${noteText ? `<div>${escapeHtml(noteText)}</div>` : ""}</div>
             <div class="item-actions"><button class="mini-action-btn ok" type="button" data-act="goto">IR (GoTo)</button><button class="mini-action-btn" type="button" data-act="center">CENTRAR</button><button class="mini-action-btn" type="button" data-act="edit">EDITAR</button><button class="mini-action-btn danger" type="button" data-act="del">BORRAR</button></div>`;
           card.querySelector('[data-act="goto"]').addEventListener("click", () => startGotoWaypoint(w.id));
           card.querySelector('[data-act="center"]').addEventListener("click", () => centerOnWaypoint(w.id));
@@ -2399,7 +2555,9 @@
             if (!state.waypoints.some((w) => w.name === s.name)) {
               state.waypoints.push({
                 id: `wpt_sim_${s.name}_${Date.now()}`, name: s.name, category: s.category, color: getCategoryById(s.category).color,
-                lat: s.lat, lon: s.lon, alt: 0, accuracy: 3.0, depth: s.depth, temp: s.temp, notes: s.notes, timestamp: toLocalISOString()
+                perfil_id: s.perfil_id || "costero", perfil: s.perfil || "Costero",
+                etiquetas: s.etiquetas || [], etiqueta_texto: (s.etiquetas || []).join(" + "),
+                lat: s.lat, lon: s.lon, alt: 0, accuracy: 3.0, depth: s.depth, temp: s.temp, notes: s.notes, comentarios: s.notes, timestamp: toLocalISOString()
               });
               added++;
             }
@@ -2497,6 +2655,16 @@
         document.getElementById("btnDlGeojson").addEventListener("click", () => exportSessionFormat("geojson"));
         document.getElementById("btnDlCsv").addEventListener("click", () => exportSessionFormat("csv"));
 
+        document.getElementById("wptProfileSelect").addEventListener("change", (e) => {
+          selectedProfileChips.clear();
+          syncProfileSelector(e.target.value);
+        });
+
+        document.getElementById("btnClearProfileChips").addEventListener("click", () => {
+          selectedProfileChips.clear();
+          renderProfileChipsUI();
+        });
+
         document.getElementById("wptCatSelect").addEventListener("change", (e) => {
           selectedSwatchColor = getCategoryById(e.target.value).color; renderSwatches();
           if (!document.getElementById("wptEditId").value) document.getElementById("wptNameInput").value = suggestNextWptCode(e.target.value);
@@ -2526,6 +2694,7 @@
         registerPWAWorker();
         loadPersistedData();
         populateCategorySelects();
+        syncProfileSelector(activeProfileKey);
         applyTheme(state.theme);
         document.getElementById("speedUnitBadge").textContent = state.speedUnit === "kn" ? "KN ⇄" : "KM/H ⇄";
         initMap(); bindEvents();

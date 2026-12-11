@@ -899,7 +899,7 @@
         <div class="form-grid-2">
           <div class="field-group">
             <label for="wptNameInput">Código / Nombre</label>
-            <input id="wptNameInput" class="field-input" type="text" required maxlength="32" placeholder="EST-01" />
+            <input id="wptNameInput" class="field-input" type="text" required maxlength="32" placeholder="EVA-01" />
           </div>
           <div class="field-group">
             <label for="wptCatSelect">Categoría marina</label>
@@ -1229,6 +1229,28 @@
         return [];
       }
 
+      function getSuggestedCodeForCurrentForm(pistaExtra = "") {
+        const catSel = document.getElementById("wptCatSelect");
+        const catObj = catSel ? getCategoryById(catSel.value) : CATEGORIES[0];
+        const pista = pistaExtra || (catObj ? catObj.label : "");
+
+        if (typeof sugerirCodigoWaypoint === "function") {
+          return sugerirCodigoWaypoint(activeProfileKey, pista, state.waypoints);
+        }
+
+        const pref = (catObj && catObj.prefix ? catObj.prefix : "WPT").slice(0, 3).toUpperCase();
+        return `${pref}-${String(state.waypoints.length + 1).padStart(2, "0")}`;
+      }
+
+      function refreshAutoWaypointCodeIfNeeded(pistaExtra = "") {
+        const editId = document.getElementById("wptEditId").value;
+        const nameInput = document.getElementById("wptNameInput");
+        if (editId || !nameInput) return;
+        if (nameInput.dataset.userEdited === "true" && nameInput.value.trim() !== "") return;
+        nameInput.value = getSuggestedCodeForCurrentForm(pistaExtra);
+        nameInput.dataset.userEdited = "false";
+      }
+
       function renderProfileChipsUI() {
         const container = document.getElementById("profileChipsContainer");
         if (!container) return;
@@ -1259,6 +1281,7 @@
                   tempInput.value = currentParts.length ? `${tempInput.value} · ${chipLabel}` : chipLabel;
                 }
               }
+              refreshAutoWaypointCodeIfNeeded(chipLabel);
             }
           });
 
@@ -1744,23 +1767,20 @@
         syncWakeLock(); renderActiveTrackOnMap(); updateTrackHUD(); saveState();
       }
 
-      function suggestNextWptCode(categoryId) {
-        const cat = getCategoryById(categoryId);
-        return `${cat.prefix}-${String(state.waypoints.filter((w) => w.category === categoryId).length + 1).padStart(2, "0")}`;
-      }
-
       function openWaypointModal(editId = null, manualCoords = null) {
         const form = document.getElementById("wptForm");
         form.reset(); document.getElementById("wptEditId").value = editId || "";
         selectedProfileChips.clear();
+        const nameInput = document.getElementById("wptNameInput");
 
         if (editId) {
           const wpt = state.waypoints.find((w) => w.id === editId);
           if (!wpt) return;
+          nameInput.dataset.userEdited = "true";
           document.getElementById("wptModalTitle").textContent = `EDITAR ${wpt.name}`;
           document.getElementById("wptSourceTag").textContent = "GUARDADO";
           pendingWptCoords = { lat: wpt.lat, lon: wpt.lon, alt: wpt.alt, accuracy: wpt.accuracy };
-          document.getElementById("wptNameInput").value = wpt.name;
+          nameInput.value = wpt.name;
           document.getElementById("wptCatSelect").value = wpt.category;
           document.getElementById("wptDepthInput").value = wpt.depth ?? "";
           document.getElementById("wptTempInput").value = wpt.temp || "";
@@ -1785,15 +1805,17 @@
             document.getElementById("wptSourceTag").textContent = "CENTRO MAPA";
           }
           const defaultCat = CATEGORIES[0].id;
+          const defaultCatObj = getCategoryById(defaultCat);
           document.getElementById("wptCatSelect").value = defaultCat;
-          document.getElementById("wptNameInput").value = suggestNextWptCode(defaultCat);
-          selectedSwatchColor = CATEGORIES[0].color;
+          nameInput.dataset.userEdited = "false";
+          selectedSwatchColor = defaultCatObj.color;
           const preferredProfile = typeof obtenerPerfilGuardado === "function" ? obtenerPerfilGuardado() : activeProfileKey;
           syncProfileSelector(preferredProfile);
+          nameInput.value = getSuggestedCodeForCurrentForm(defaultCatObj.label);
         }
         document.getElementById("wptModalCoords").textContent = formatCoords(pendingWptCoords.lat, pendingWptCoords.lon);
         renderSwatches(); openModal("modalWaypoint");
-        setTimeout(() => document.getElementById("wptNameInput").focus(), 100);
+        setTimeout(() => nameInput.focus(), 100);
       }
 
       function renderSwatches() {
@@ -2655,19 +2677,28 @@
         document.getElementById("btnDlGeojson").addEventListener("click", () => exportSessionFormat("geojson"));
         document.getElementById("btnDlCsv").addEventListener("click", () => exportSessionFormat("csv"));
 
+        const wptNameInput = document.getElementById("wptNameInput");
+        wptNameInput.addEventListener("input", () => {
+          wptNameInput.dataset.userEdited = wptNameInput.value.trim() === "" ? "false" : "true";
+        });
+
         document.getElementById("wptProfileSelect").addEventListener("change", (e) => {
           selectedProfileChips.clear();
           syncProfileSelector(e.target.value);
+          refreshAutoWaypointCodeIfNeeded();
         });
 
         document.getElementById("btnClearProfileChips").addEventListener("click", () => {
           selectedProfileChips.clear();
           renderProfileChipsUI();
+          refreshAutoWaypointCodeIfNeeded();
         });
 
         document.getElementById("wptCatSelect").addEventListener("change", (e) => {
-          selectedSwatchColor = getCategoryById(e.target.value).color; renderSwatches();
-          if (!document.getElementById("wptEditId").value) document.getElementById("wptNameInput").value = suggestNextWptCode(e.target.value);
+          const catObj = getCategoryById(e.target.value);
+          selectedSwatchColor = catObj.color;
+          renderSwatches();
+          refreshAutoWaypointCodeIfNeeded(catObj.label);
         });
 
         document.querySelectorAll("#quickObsChips .chip-btn").forEach((chip) => {

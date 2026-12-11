@@ -2858,9 +2858,10 @@
         return JSON.stringify({ type: "FeatureCollection", name: trackTitle, autor: "Aldrin Monroy Rospigliosi, Ilo - Perú", features }, null, 2);
       }
 
-      function csvCell(val) { const s = String(val ?? ""); return /[",
-
-]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+      function csvCell(val) {
+  const s = String(val ?? "");
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
 
       function generateCSV(bundle) {
         const { pts, wpts, trackTitle } = bundle;

@@ -1,32 +1,26 @@
 {
-  "name": "BioNav GPS Marino — Aldrin Monroy Rospigliosi",
+  "name": "BioNav GPS Marino",
   "short_name": "BioNav GPS",
-  "description": "Navegador GPS portátil de campo para biólogos marinos. Desarrollado por Aldrin Monroy Rospigliosi, Ilo - Perú.",
+  "description": "Navegador GPS costero y marino para trabajo de campo y embarcación: waypoints, track, rumbo, velocidad, exportación GPX/GeoJSON/CSV y modo noche.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0c1924",
-  "theme_color": "#0052cc",
+  "background_color": "#f4f7f6",
+  "theme_color": "#f4f7f6",
   "lang": "es",
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     },
     {
       "src": "./icon.svg",

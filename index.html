@@ -881,9 +881,8 @@
       </button>
     </footer>
   </div>
-
-  <!-- MODAL WAYPOINT -->
-  <div id="modalWaypoint" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wptModalTitle">
+  <!-- MODAL MARCAR / EDITAR WAYPOINT -->
+  <div id="modalWaypoint" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
         <span id="wptModalTitle">MARCAR WAYPOINT</span>
@@ -891,60 +890,58 @@
       </div>
       <form id="wptForm" class="modal-body">
         <input type="hidden" id="wptEditId" />
-        <div class="lcd-cell" style="padding:6px 8px;">
-          <div class="lcd-label"><span>POSICIÓN CAPTURADA</span><span id="wptSourceTag">GPS</span></div>
-          <div class="lcd-value" id="wptModalCoords">--</div>
+
+        <div class="lcd-cell" style="padding:7px 10px;">
+          <div class="lcd-label">
+            <span>COORDENADAS CAPTURADAS</span>
+            <span id="wptSourceTag">GPS</span>
+          </div>
+          <div class="lcd-value" id="wptModalCoords">---</div>
         </div>
 
         <div class="form-grid-2">
           <div class="field-group">
             <label for="wptNameInput">Código / Nombre</label>
-            <input id="wptNameInput" class="field-input" type="text" required maxlength="32" placeholder="EVA-01" />
+            <input id="wptNameInput" class="field-input" type="text" required placeholder="Ej. BEN-01" />
           </div>
           <div class="field-group">
-            <label for="wptCatSelect">Categoría marina</label>
-            <select id="wptCatSelect" class="field-select"></select>
+            <label for="wptProfileSelect">Perfil de muestreo</label>
+            <select id="wptProfileSelect" class="field-select"></select>
           </div>
         </div>
 
         <div class="field-group">
-          <label for="wptProfileSelect">Perfil de trabajo</label>
-          <select id="wptProfileSelect" class="field-select">
-            <option value="costero">Costero</option>
-            <option value="marino_pesca">Marino / Pesca</option>
-            <option value="evaluaciones">Evaluaciones / Monitoreos</option>
-            <option value="cuenca">Cuenca / Fauna</option>
-            <option value="general">General</option>
-          </select>
+          <label for="wptCatSelect">Categoría</label>
+          <select id="wptCatSelect" class="field-select"></select>
         </div>
 
         <div class="field-group">
           <div class="chips-header-row">
-            <span class="field-sublabel">Etiquetas rápidas del perfil (selección múltiple)</span>
+            <span class="field-sublabel">Etiquetas rápidas del perfil</span>
             <button type="button" id="btnClearProfileChips" class="clear-chips-btn">Limpiar</button>
           </div>
-          <div id="profileChipsContainer" class="quick-chips" role="group" aria-label="Etiquetas del perfil"></div>
+          <div id="profileChipsContainer" class="quick-chips"></div>
         </div>
 
         <div class="field-group">
-          <label>Color / Icono en mapa</label>
-          <div id="wptColorSwatches" class="swatch-row"></div>
+          <span class="field-sublabel">Color de marcador</span>
+          <div class="swatch-row" id="wptColorSwatches"></div>
         </div>
 
         <div class="form-grid-2">
           <div class="field-group">
             <label for="wptDepthInput">Profundidad / Cota (m)</label>
-            <input id="wptDepthInput" class="field-input" type="number" step="0.1" placeholder="ej. -4.5 o 1.2" />
+            <input id="wptDepthInput" class="field-input" type="number" step="0.1" placeholder="Ej. -4.5 o 1.2" />
           </div>
           <div class="field-group">
-            <label for="wptTempInput">Temp. / Marea / Obs. rápida</label>
-            <input id="wptTempInput" class="field-input" type="text" maxlength="120" placeholder="ej. 16.8 °C · Bajamar" />
+            <label for="wptTempInput">TSM / Marea / Sustrato</label>
+            <input id="wptTempInput" class="field-input" type="text" placeholder="Ej. 16.4 °C · Pleamar" />
           </div>
         </div>
 
         <div class="quick-chips" id="quickObsChips">
-          <button type="button" class="chip-btn" data-chip="Bajamar">Bajamar</button>
           <button type="button" class="chip-btn" data-chip="Pleamar">Pleamar</button>
+          <button type="button" class="chip-btn" data-chip="Bajamar">Bajamar</button>
           <button type="button" class="chip-btn" data-chip="Llenante">Llenante</button>
           <button type="button" class="chip-btn" data-chip="Vaciante">Vaciante</button>
           <button type="button" class="chip-btn" data-chip="Intermareal arenoso">Intermareal arenoso</button>
@@ -1039,6 +1036,14 @@
         { id: "peligro", label: "Peligro / Rompiente / Obstáculo", prefix: "PEL", color: "#dc2626", gpxSym: "Skull and Crossbones", iconChar: "▲" }
       ];
 
+      const FALLBACK_PROFILES = {
+        costero: { label: "Costero", chips: ["Intermareal arenoso", "Intermareal rocoso", "Línea de marea", "Berma / playa"] },
+        marino_pesca: { label: "Marino / Pesca", chips: ["Zona de pesca / Cala", "Zona de bajeríos", "Fondeo", "Deriva"] },
+        evaluaciones: { label: "Evaluaciones / Monitoreos", chips: ["Cuadrante / Transecto", "Submareal somero", "Fondo duro", "Fondo arenoso"] },
+        cuenca: { label: "Cuenca / Fauna", chips: ["Desembocadura", "Ribera / cauce", "Avistamiento fauna", "Humedal / estuario"] },
+        general: { label: "General", chips: ["Punto de control", "Observación", "Acceso", "Muestra"] }
+      };
+
       const SWATCH_COLORS = ["#059669", "#9333ea", "#0284c7", "#d97706", "#4f46e5", "#dc2626", "#0f172a", "#0d9488"];
 
       // Transecto costero-marino en Bahía de Ilo y Punta Coles (Moquegua, Perú)
@@ -1090,7 +1095,15 @@
 
       let watchId = null, simTimerId = null, simSegIdx = 0, simSegProgress = 0;
       let pendingWptCoords = null, selectedSwatchColor = CATEGORIES[0].color, wakeLockSentinel = null;
-      let activeProfileKey = typeof obtenerPerfilGuardado === "function" ? obtenerPerfilGuardado() : "costero";
+
+      function getProfileCatalog() {
+        if (typeof PERFILES_MUESTREO !== "undefined" && PERFILES_MUESTREO && typeof PERFILES_MUESTREO === "object") {
+          return PERFILES_MUESTREO;
+        }
+        return FALLBACK_PROFILES;
+      }
+
+      let activeProfileKey = (typeof obtenerPerfilGuardado === "function" && obtenerPerfilGuardado()) || "costero";
       let selectedProfileChips = new Set();
 
       function toRad(deg) { return (deg * Math.PI) / 180; }
@@ -1215,16 +1228,35 @@
       function getCategoryById(id) { return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0]; }
       function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 
+      function populateProfileSelect() {
+        const sel = document.getElementById("wptProfileSelect");
+        if (!sel) return;
+        const catalog = getProfileCatalog();
+        sel.innerHTML = "";
+        Object.entries(catalog).forEach(([key, prof]) => {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = (prof && prof.label) ? prof.label : key;
+          sel.appendChild(opt);
+        });
+        if (!catalog[activeProfileKey]) {
+          activeProfileKey = Object.keys(catalog)[0] || "costero";
+        }
+        sel.value = activeProfileKey;
+      }
+
       function getProfileLabel(profileKey) {
-        if (typeof PERFILES_MUESTREO !== "undefined" && PERFILES_MUESTREO[profileKey]) {
-          return PERFILES_MUESTREO[profileKey].label;
+        const catalog = getProfileCatalog();
+        if (catalog[profileKey] && catalog[profileKey].label) {
+          return catalog[profileKey].label;
         }
         return "General";
       }
 
       function getProfileChips(profileKey) {
-        if (typeof PERFILES_MUESTREO !== "undefined" && PERFILES_MUESTREO[profileKey]) {
-          return PERFILES_MUESTREO[profileKey].chips || [];
+        const catalog = getProfileCatalog();
+        if (catalog[profileKey] && Array.isArray(catalog[profileKey].chips)) {
+          return catalog[profileKey].chips;
         }
         return [];
       }
@@ -1251,6 +1283,15 @@
         nameInput.dataset.userEdited = "false";
       }
 
+      function appendChipToTempField(chipLabel) {
+        const tempInput = document.getElementById("wptTempInput");
+        if (!tempInput) return;
+        const currentParts = tempInput.value.split("·").map((s) => s.trim()).filter(Boolean);
+        if (!currentParts.includes(chipLabel)) {
+          tempInput.value = currentParts.length ? `${tempInput.value} · ${chipLabel}` : chipLabel;
+        }
+      }
+
       function renderProfileChipsUI() {
         const container = document.getElementById("profileChipsContainer");
         if (!container) return;
@@ -1266,7 +1307,6 @@
           btn.setAttribute("aria-pressed", isSel ? "true" : "false");
 
           btn.addEventListener("click", () => {
-            const tempInput = document.getElementById("wptTempInput");
             if (selectedProfileChips.has(chipLabel)) {
               selectedProfileChips.delete(chipLabel);
               btn.classList.remove("selected");
@@ -1275,12 +1315,7 @@
               selectedProfileChips.add(chipLabel);
               btn.classList.add("selected");
               btn.setAttribute("aria-pressed", "true");
-              if (tempInput) {
-                const currentParts = tempInput.value.split("·").map((s) => s.trim()).filter(Boolean);
-                if (!currentParts.includes(chipLabel)) {
-                  tempInput.value = currentParts.length ? `${tempInput.value} · ${chipLabel}` : chipLabel;
-                }
-              }
+              appendChipToTempField(chipLabel);
               refreshAutoWaypointCodeIfNeeded(chipLabel);
             }
           });
@@ -1290,7 +1325,8 @@
       }
 
       function syncProfileSelector(profileKey) {
-        activeProfileKey = (typeof PERFILES_MUESTREO !== "undefined" && PERFILES_MUESTREO[profileKey]) ? profileKey : "costero";
+        const catalog = getProfileCatalog();
+        activeProfileKey = catalog[profileKey] ? profileKey : (Object.keys(catalog)[0] || "costero");
         if (typeof guardarPerfilActivo === "function") guardarPerfilActivo(activeProfileKey);
         const sel = document.getElementById("wptProfileSelect");
         if (sel) sel.value = activeProfileKey;
@@ -1787,10 +1823,16 @@
           document.getElementById("wptNotesInput").value = wpt.comentarios ?? wpt.notes ?? "";
           selectedSwatchColor = wpt.color || getCategoryById(wpt.category).color;
           const savedProfile = wpt.perfil_id || activeProfileKey;
-          if (Array.isArray(wpt.etiquetas)) {
-            wpt.etiquetas.forEach((et) => selectedProfileChips.add(et));
-          }
-          syncProfileSelector(savedProfile);
+          const catalog = getProfileCatalog();
+          const validProfile = catalog[savedProfile] ? savedProfile : activeProfileKey;
+          const validChips = new Set(getProfileChips(validProfile));
+          const storedChips = Array.isArray(wpt.etiquetas)
+            ? wpt.etiquetas
+            : (wpt.etiqueta_texto ? String(wpt.etiqueta_texto).split(" + ").map((s) => s.trim()).filter(Boolean) : []);
+          storedChips.forEach((et) => {
+            if (validChips.has(et)) selectedProfileChips.add(et);
+          });
+          syncProfileSelector(validProfile);
         } else {
           document.getElementById("wptModalTitle").textContent = "MARCAR WAYPOINT";
           if (manualCoords) {
@@ -1809,7 +1851,7 @@
           document.getElementById("wptCatSelect").value = defaultCat;
           nameInput.dataset.userEdited = "false";
           selectedSwatchColor = defaultCatObj.color;
-          const preferredProfile = typeof obtenerPerfilGuardado === "function" ? obtenerPerfilGuardado() : activeProfileKey;
+          const preferredProfile = (typeof obtenerPerfilGuardado === "function" && obtenerPerfilGuardado()) || activeProfileKey;
           syncProfileSelector(preferredProfile);
           nameInput.value = getSuggestedCodeForCurrentForm(defaultCatObj.label);
         }
@@ -2012,12 +2054,12 @@
                     lat, lon, alt: typeof p.alt_m === "number" ? p.alt_m : null, accuracy: typeof p.precision_m === "number" ? p.precision_m : null,
                     depth: p.profundidad_cota_m ?? null, temp: p.observacion_rapida || "", notes: noteVal, comentarios: noteVal,
                     perfil_id: p.perfil_id || "", perfil: p.perfil || "", etiquetas: Array.isArray(p.etiquetas) ? p.etiquetas : [],
-                    timestamp: p.timestamp_iso || toLocalISOString()
+                    timestamp: p.timestamp_iso || p.timestamp_local || toLocalISOString()
                   });
                 } else if (f.geometry.type === "LineString" || f.geometry.type === "Polygon") {
                   const rawRing = f.geometry.type === "LineString" ? f.geometry.coordinates : (f.geometry.coordinates[0] || []);
                   const pts = rawRing.filter((c) => Array.isArray(c) && c.length >= 2).map(([lon, lat]) => ({
-                    lat, lon, alt: null, accuracy: null, speed: null, heading: null, timestamp: p.inicio_iso || toLocalISOString()
+                    lat, lon, alt: null, accuracy: null, speed: null, heading: null, timestamp: p.inicio_iso || p.inicio_local || toLocalISOString()
                   }));
                   if (pts.length >= 2) importedTracks.push({ name: p.nombre || p.name || file.name, pts });
                 }
@@ -2034,7 +2076,7 @@
                     trkPts.push({
                       lat, lon, alt: parseFloat(cols[idxOf("alt_m")]) || null, accuracy: parseFloat(cols[idxOf("precision_m")]) || null,
                       speed: parseFloat(cols[idxOf("velocidad_mps")]) || null, heading: parseFloat(cols[idxOf("rumbo_deg")]) || null,
-                      timestamp: cols[idxOf("timestamp_iso")] || toLocalISOString()
+                      timestamp: cols[idxOf("timestamp_iso")] || cols[idxOf("timestamp_local")] || toLocalISOString()
                     });
                   } else {
                     const name = cols[idxOf("nombre")] || `CSV-${r}`, catId = mapCategoryFromText(cols[idxOf("categoria")] || name);
@@ -2045,7 +2087,7 @@
                       depth: null, temp: "", notes: noteVal, comentarios: noteVal,
                       perfil_id: cols[idxOf("perfil_id")] || "", perfil: cols[idxOf("perfil")] || "",
                       etiqueta_texto: cols[idxOf("etiquetas")] || "",
-                      timestamp: cols[idxOf("timestamp_iso")] || toLocalISOString()
+                      timestamp: cols[idxOf("timestamp_iso")] || cols[idxOf("timestamp_local")] || toLocalISOString()
                     });
                   }
                 }
@@ -2725,6 +2767,7 @@
         registerPWAWorker();
         loadPersistedData();
         populateCategorySelects();
+        populateProfileSelect();
         syncProfileSelector(activeProfileKey);
         applyTheme(state.theme);
         document.getElementById("speedUnitBadge").textContent = state.speedUnit === "kn" ? "KN ⇄" : "KM/H ⇄";

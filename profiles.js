@@ -111,6 +111,7 @@ const PREFIJOS_POR_CATEGORIA = {
   "Estación de monitoreo / Transecto": "MON",
   "Banco natural / Evaluación poblacional": "BNC",
   "Avistamiento fauna": "FAU",
+  "Avistamiento de fauna": "FAU",
   "Desembocadura / Cuenca / Estuario": "EST"
 };
 
